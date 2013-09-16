@@ -1,6 +1,6 @@
 To start off with, we will begin with an empty kivy app
 main.py
-'''
+```
 import kivy
 from kivy.app import App
 from kivy.uix.widget import Widget
