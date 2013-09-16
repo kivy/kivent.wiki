@@ -2,7 +2,7 @@ We're going to add a pause button which will involve the introduction of a new s
 
 First let's setup the State:
 
-```
+```python
     def setup_states(self):
         add_state = self.gameworld.add_state
         add_state(state_name='main', systems_added=[
@@ -22,7 +22,7 @@ First let's setup the State:
 ```
 
 Now we need to create a Pause screen as well as add buttons that control the switching between the two.
-```
+```python
 <GameScreenManager>:
 	MainScreen:
 		id: main_screen
@@ -57,14 +57,14 @@ Now we need to create a Pause screen as well as add buttons that control the swi
 
 Finally, let's add the set_pause method to our root widget:
 
-```
+```python
     def set_pause(self):
         self.gameworld.state = 'pause'
 ```
 
 Full code:
 main.py
-```
+```python
 import kivy
 from kivy.app import App
 from kivy.uix.widget import Widget
@@ -225,7 +225,7 @@ if __name__ == '__main__':
    BasicApp().run()
 ```
 basic.kv
-```
+```python
 #:kivy 1.8.0
 
 TestGame:
