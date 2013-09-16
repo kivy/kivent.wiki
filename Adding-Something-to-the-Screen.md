@@ -5,7 +5,7 @@ We need a few things setup prior to actually adding our first entity.
 First we will add a GameView and a GameMap to the GameWorld. These let your game detect what is and isn't on screen so that it knows what to draw, as well as allow you to scroll your world.
 
 We'll add them to GameWorld:
-```
+```python
 	GameWorld:
 		id: gameworld
 		gamescreenmanager: gamescreenmanager
@@ -24,7 +24,7 @@ We'll add them to GameWorld:
 The GameView can bet set to allow scrolling or to focus on a specific entity. We will set focus_entity to False so that the user can scroll around freely. If focus_entity is set to True you will also want to set updateable to True as the camera will have to update itself to track the movement of the entity.
 
 We also need to tell the GameWorld which map to use, in main.py adjust the init_game function and add a setup_map function:
-```
+```python
     def setup_map(self):
         self.gameworld.currentmap = self.gameworld.systems['map']
 
@@ -35,7 +35,7 @@ We also need to tell the GameWorld which map to use, in main.py adjust the init_
 ```
 
 If you run this now, you'll notice that it fails on first startup because the kv widget tree is still getting loaded. Let's setup a simple retry if this happens.
-```
+```python
 def __init__(self, **kwargs):
         super(TestGame, self).__init__(**kwargs)
         Clock.schedule_once(self._init_game)
@@ -57,7 +57,7 @@ def __init__(self, **kwargs):
 
 Finally, we are going to need a renderer and a GameSystem to keep track of our stars' positions. 
 Let's add 2 more systems to our GameWorld:
-```
+```python
 		QuadTreePointRenderer:
 			system_id: 'quadtree_renderer'
 			render_information_from: 'position'
@@ -69,7 +69,7 @@ Let's add 2 more systems to our GameWorld:
 We are going to choose a QuadTree renderer so that our stars are indexed using a quadtree, this is used to determine what is or isn't drawn on screen. We need to tell the renderer which system it pulls position information from, we set this using render_information_from property.
 
 Since our renderer draws things to screen, it matters whether or not it is added to the gameworld. We will adjust the setup_states function to let the gameworld know this:
-```
+```python
     def setup_states(self):
         self.gameworld.add_state(state_name='main', systems_added=['quadtree_renderer'], 
             systems_removed=[], 
@@ -80,7 +80,7 @@ If we were to add 'quadtree_renderer' to systems_removed for a state, the render
 
 Finally, let's draw some stars to the screen. We'll make a function that randomly generates a number of stars and their positions and then use GameWorld's init_entity function to create our entities.
 
-``` 
+```python
     def load_star(self):
         star_graphic = 'star.png'
         star_size = (28, 28)
@@ -96,7 +96,7 @@ Finally, let's draw some stars to the screen. We'll make a function that randoml
 We initialize entities by passing in a pairing of system_id's and a dictionary of the data values a system requires. Our 'position' system needs just one value, a tuple of (x, y) position. The renderer needs to know the texture to use as well as the size we want to render the texture at. 
 
 Finally, add the load_stars to our init function:
-```
+```python
     def init_game(self, dt):
         self.setup_states()
         self.set_state()
@@ -107,7 +107,7 @@ Finally, add the load_stars to our init function:
 
 Full code:
 main.py
-```
+```python
 import kivy
 from kivy.app import App
 from kivy.uix.widget import Widget
@@ -185,7 +185,7 @@ if __name__ == '__main__':
 ```
 
 basic.kv
-```
+```python
 #:kivy 1.8.0
 
 TestGame:
