@@ -2,7 +2,7 @@ We're going to add some physics system based asteroids to our game now. Grab the
 
 We're going to need 3 new physics systems for this. the CymunkPhysics system and the PhysicsRenderer come with KivEnt, and you will have to make the AsteroidSystem. Let's set these systems up in our .kv:
 
-```
+```python
 	GameWorld:
 		id: gameworld
 		gamescreenmanager: gamescreenmanager
@@ -40,7 +40,7 @@ We're going to need 3 new physics systems for this. the CymunkPhysics system and
 We want to add the PhysicsRenderer after the QuadTreePointRenderer so that the asteroids appear ontop of the stars.
 
 Now, we will adjust the 'main' state to account for our new systems:
-```
+```python
     def setup_states(self):
         self.gameworld.add_state(state_name='main', systems_added=[
             'quadtree_renderer', 'physics_renderer'], 
@@ -52,7 +52,7 @@ Now, we will adjust the 'main' state to account for our new systems:
 
 Finally, we will inherit from GameSystem to create an AsteroidSystem. We will give this new System a method for creating asteroids.
 
-```
+```python
 class AsteroidSystem(GameSystem):
 
     def create_asteroid(self, pos):
@@ -87,7 +87,7 @@ Right now we store just a 'health' variable inside this system's component, but 
 
 Finally, let's add a load_asteroids method to our init_game so that we get some asteroids on screen.
 
-```
+```python
    def load_asteroids(self):
         asteroid_system = self.gameworld.systems['asteroids']
         for x in xrange(50):
@@ -106,7 +106,7 @@ Finally, let's add a load_asteroids method to our init_game so that we get some 
 
 Full code:
 main.py
-```
+```python
 import kivy
 from kivy.app import App
 from kivy.uix.widget import Widget
@@ -227,7 +227,7 @@ if __name__ == '__main__':
 ```
 
 basic.kv
-```
+```python
 #:kivy 1.8.0
 
 TestGame:
