@@ -1,7 +1,7 @@
 We are going to add a callback to collisions between asteroids, each time they collide each one will lose a health and if health goes to 0 we will remove the asteroid.
 
 First the actual callback:
-
+We will add this to the asteroids system.
 The physics system will pass us the space these entities collided in and an arbiter which is a pairing of collided objects. First we retrieve the entity_id from the shapes, and then we modify the data held inside the 'asteroids' component. Finally, we clock schedule GameWorld's timed_remove_entity function in order to safely remove these objects. If we return False inside a callback the objects will pass through each other, True causes the collision to be solved.
 ```
     def asteroids_collide(self, space, arbiter):
