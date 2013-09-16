@@ -3,7 +3,7 @@ We are going to add a callback to collisions between asteroids, each time they c
 First the actual callback:
 We will add this to the asteroids system.
 The physics system will pass us the space these entities collided in and an arbiter which is a pairing of collided objects. First we retrieve the entity_id from the shapes, and then we modify the data held inside the 'asteroids' component. Finally, we clock schedule GameWorld's timed_remove_entity function in order to safely remove these objects. If we return False inside a callback the objects will pass through each other, True causes the collision to be solved.
-```
+```python
     def asteroids_collide(self, space, arbiter):
         gameworld = self.gameworld
         entities = gameworld.entities
@@ -25,7 +25,7 @@ The physics system will pass us the space these entities collided in and an arbi
         return True
 ```
 Secondly, we just need to setup our physics world's callbacks and add it to the init_game function:
-```
+```python
     def setup_collision_callbacks(self):
         systems = self.gameworld.systems
         physics = systems['cymunk-physics']
@@ -45,7 +45,7 @@ Secondly, we just need to setup our physics world's callbacks and add it to the 
 
 Full code:
 main.py
-```
+```python
 import kivy
 from kivy.app import App
 from kivy.uix.widget import Widget
@@ -195,7 +195,7 @@ if __name__ == '__main__':
 ```
 
 basic.kv
-```
+```python
 #:kivy 1.8.0
 
 TestGame:
