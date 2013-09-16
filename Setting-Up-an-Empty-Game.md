@@ -1,6 +1,6 @@
 To start off with, we will begin with an empty kivy app
 main.py
-```
+```python
 import kivy
 from kivy.app import App
 from kivy.uix.widget import Widget
@@ -18,7 +18,7 @@ if __name__ == '__main__':
 ```
 
 basic.kv
-```
+```python
 #:kivy 1.8.0
 
 TestGame:
@@ -30,7 +30,7 @@ We are going to add a GameWorld widget to our root widget. The GameWorld will ha
 
 We will declare our GameWorld and GameScreenManager in the kv file:
 basic.kv
-```
+```python
 <TestGame>:
 	gameworld: gameworld
 	pos: root.pos
@@ -53,7 +53,7 @@ Our root widget will need some methods to setup the GameWorld and it's current s
 
 in main.py:
 
-```
+```python
 class TestGame(Widget):
 
     def __init__(self, **kwargs):
@@ -82,7 +82,7 @@ We need a GameScreen corresponding to the 'main' screen to finish this off, we'r
 
 Debug Panel 
 .py:
-```
+```python
 class DebugPanel(Widget):
     fps = StringProperty(None)
 
@@ -95,7 +95,7 @@ class DebugPanel(Widget):
 ```
 .kv
 
-```
+```python
 <DebugPanel>:
     Label:
         pos: root.pos
@@ -107,7 +107,7 @@ class DebugPanel(Widget):
 ```
 
 Now let's create the GameScreen and add it to ScreenManager:
-```
+```python
 <GameScreenManager>:
 	MainScreen:
 		id: main_screen
@@ -126,7 +126,7 @@ Now let's create the GameScreen and add it to ScreenManager:
 Full Code:
 
 .py
-```
+```python
 import kivy
 from kivy.app import App
 from kivy.uix.widget import Widget
@@ -180,7 +180,7 @@ if __name__ == '__main__':
 ```
 
 .kv
-```
+```python
 #:kivy 1.8.0
 
 TestGame:
