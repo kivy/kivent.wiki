@@ -1,6 +1,6 @@
 We're going to add some physics system based asteroids to our game now. Grab the asteroid.png from tutorial 4
 
-We're going to need 3 new physics systems for this. the CymunkPhysics system and the PhysicsRenderer come with KivEnt, and you will have to make the AsteroidSystem. Let's set these systems up in our .kv:
+We're going to need 3 new systems for this. the CymunkPhysics system and the PhysicsRenderer come with KivEnt, and you will have to make the AsteroidSystem. Let's set these systems up in our .kv:
 
 ```python
 	GameWorld:
