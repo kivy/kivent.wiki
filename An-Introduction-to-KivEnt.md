@@ -81,6 +81,7 @@ There are several types of GameSystems for rendering. The basic Renderer will tr
 
 Renderers need to be given a shader_source and an atlas_dir and atlas string properties. These strings correspond to the name of the atlas, the name of the .glsl file, and the path of the directory for the atlas. If you intend to have rotate, color, or scale properties in your shaders you must activate do_rotate, do_color, or do_scale respectively.
 
+A Basic Application can be found inside the kivent_tutorials/2_basic_app directory. The other tutorials are in the process of being updated, the sample_application application has also been updated to work.
 
 
 
