@@ -69,8 +69,18 @@ These GameSystems have been optimized to allow for the fastest rendering possibl
 Other Cython Systems:
 These systems can be named whatever you would like. If you would like to design system to work with any system_id instead of accessing data by entity.system_id, access by getattr(entity, self.system_id)
 
+CymunkPhysics, PhysicsComponent:
+Component has body, unit_vector, shapes, shape_type properties. body corresponds to the Cymunk Body class. shapes is a list of cymunk Shapes for the body. shape_type is the type of first shape in body. unit_vector is the current heading of the body, for convenience. CymunkPhysics has complicated generate_component, takes in a dict with many arguments and parts. Look at code.
 
-Rendering Systems have been built to refer to these specially built component and data systems to ensure the fastest rendering. 
+ParticleManager, ParticleComponent
+Component has parent, offset, system_on, and particle_emitter properties.
+parent is the entity_id that this particle effect is attached to. system_on is boolean for whether or not to generate particles. particle_emitter is the underlying emitter object that you can modify values of. if offset is not 0, the effect will be extended in opposite direction of the parent physics body unit_vector * offset. (for things like trails) . ParticleManager takes in a dict of {'parent': entity_id, 'particle_file': str_corresponding_to_address_of_pex_file, 'offset': float_value}
+
+**Renderers**
+There are several types of GameSystems for rendering. The basic Renderer will try to draw every entity that has been added to it. The DynamicRenderer has been designed to be used with the CymunkPhysics system and uses the spatial indexing there to only draw the subset of added entities that are on screen. StaticQuadRenderer only updates its drawing when entities are added and removed, or drawing information is changed. RenderComponent's contain properties for render:(bool) whether or not the renderer should draw this entity. on_screen:(bool) whether this entity is on screen, always True for renderers that aren't DynamicRenderer. texture:(str) the name of the texture in the renderer's atlas for this entity. width and height properties are how big to draw the image. RenderSystems take in a dictionary of {'texture': str_name, 'size': (width, height)}. 
+
+Renderers need to be given a shader_source and an atlas_dir and atlas string properties. These strings correspond to the name of the atlas, the name of the .glsl file, and the path of the directory for the atlas. If you intend to have rotate, color, or scale properties in your shaders you must activate do_rotate, do_color, or do_scale respectively.
+
 
 
 
