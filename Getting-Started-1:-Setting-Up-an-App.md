@@ -280,3 +280,4 @@ You should see:
 
 ![You Should See](http://www.kivent.org/images/whatyouwillsee.png)
 
+[Continue to Getting Started 2: Adding the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-2:-Adding-the-Physics-System)
