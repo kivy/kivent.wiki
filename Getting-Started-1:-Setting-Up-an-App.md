@@ -272,6 +272,7 @@ To draw something we just need to provide our Renderer GameSystem with a dict ar
         self.gameworld.update(dt)
 ```
 
-You should see:
+You should see:  
+
 ![You Should See](http://www.kivent.org/images/whatyouwillsee.png)
 
