@@ -50,8 +50,8 @@ TestGame:
 <TestGame>:
     gameworld: gameworld
     GameWorld:
-	id: gameworld
-	PositionSystem:
+        id: gameworld
+        PositionSystem:
             system_id: 'position'
             gameworld: gameworld
 ```
