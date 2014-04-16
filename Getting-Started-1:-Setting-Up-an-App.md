@@ -273,5 +273,5 @@ To draw something we just need to provide our Renderer GameSystem with a dict ar
 ```
 
 You should see:
-![You Should See](www.kivent.org/images/whatyouwillsee.png)
+![You Should See](http://www.kivent.org/images/whatyouwillsee.png)
 
