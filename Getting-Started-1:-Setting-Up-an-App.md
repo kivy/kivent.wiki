@@ -1,6 +1,10 @@
 # Setting Up Your Application
 
-This tutorial will teach you the basics of setting up a KivEnt game app. By the end you will render one stationary sprite to the screen. 
+This tutorial will teach you the basics of setting up a KivEnt game app. By the end you will render one stationary sprite to the screen. The content of this tutorial will cover the directories: 
+
+* kivent_tutorials/1_empty_kivy_app
+* kivent_tutorials/1b_empty_kivent_app
+* kivent_tutorials/2_basic_app
 
 Prerequisites: You will need to have compiled cymunk and kivent, in addition to having kivy and all its requirements installed. Typically I build my cymunk and kivent in place and just put the compiled .so in my apps working directory for testing.
 
