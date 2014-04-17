@@ -186,4 +186,109 @@ Now we are ready to draw our new objects using the CymunkPhysics and DynamicRend
 
 ## Handling Collision
 
-Coming Up Soon: We will stop all your asteroids from drifting away.
+Right now if we let our simulation run forever, the asteroids eventually drift off into space for the most part. By default there are no boundaries to your physics world and things will continue to fall/float forever depending on how you set up your gravity. I want to make our asteroids wrap around like in the actual asteroids game. Let's add one giant physics box to represent our map, and if other entities quit colliding with it we will perform our calculation. We are going to add a new GameSystem to hold this logic and manage the creation of the box.
+
+```python
+class BoundarySystem(GameSystem):
+
+    def generate_boundary(self):
+        gameworld = self.gameworld
+        map_pos = gameworld.pos
+        map_size = gameworld.currentmap.map_size
+        pos = (map_pos[0] + .5*map_size[0], map_pos[1] + .5*map_size[1])
+        shape_dict = {'width': map_size[0], 'height': map_size[1], 'mass': 0}
+        col_shape_dict = {'shape_type': 'box', 
+            'elasticity': 0.0, 'collision_type': 2, 
+            'shape_info': shape_dict, 'friction': 0.0}
+        physics_component_dict = {'main_shape': 'box', 'velocity': (0, 0), 
+            'position': pos, 'angle':0, 'angular_velocity': 0,
+            'mass': 0, 'vel_limit': 0, 'ang_vel_limit': 0, 
+            'col_shapes': [col_shape_dict]}
+        boundary_system = {}
+        create_component_dict = {
+            'position': pos,
+            'rotate': 0.,
+            'physics': physics_component_dict, 
+            'boundary': boundary_system}
+        component_order = ['position', 'rotate', 
+            'physics', 'boundary']
+        self.gameworld.init_entity(create_component_dict, component_order)
+
+    def clear(self):
+        gameworld = self.gameworld
+        remove = gameworld.timed_remove_entity
+        for entity_id in self.entity_ids:
+            Clock.schedule_once(partial(remove, entity_id))
+```
+
+For this particular system, we are not adding any data to the component at the moment. This is a convenient method of grouping entities, this way if the size of our map changes or something we can easily call BoundarySystem.clear, BoundarySystem.generate_boundary and know we have cleared all our previous boundaries and added the new ones based on whatever conditions have changed. This is also useful when loading new levels or clearing old ones. We could have also accomplished all of this logic inside the TestGame and dispensed with the new GameSystem entirely. I think it is cleaner to use a new GameSystem; plus, if you ever want to add more complex behaviour later, you're ready to go.
+
+Next we add calling the generate_boundary method to our init_game function, and instantiate the new BoundarySystem in our kv definition:
+
+```python
+     def init_game(self, dt):
+        self.setup_map()
+        self.setup_states()
+        self.set_state()
+        self.setup_boundary()
+        self.draw_some_stuff()
+        Clock.schedule_interval(self.update, 0)
+
+    def setup_boundary(self):
+        boundary_system = self.gameworld.systems['boundary']
+        boundary_system.generate_boundary()
+```
+```kv
+    GameWorld:
+        id: gameworld
+        gamescreenmanager: gamescreenmanager
+        PositionSystem:
+            system_id: 'position'
+            gameworld: gameworld
+        RotateSystem:
+            system_id: 'rotate'
+            gameworld: gameworld
+        BoundarySystem:
+            system_id: 'boundary'
+            gameworld: gameworld
+```
+Now if we startup our game, we will see all the asteroids quickly and unnaturally being shoved to each side.  
+![Image of asteroids problem](http://www.kivent.org/images/result1.png)
+
+This is because by default in cymunk objects are set to collide. This means that the physics system is trying to 'solve' the collision. We do not want this, in order to stop the objects from colliding we must set the begin_collision callback to return False between the asteroids and the boundary. We need to add a custom collision callback to handle this.
+
+Let's add a callback to the BoundarySystem:
+```python
+class BoundarySystem(GameSystem):
+
+    def begin_collide_with_boundary(self, space, arbiter):
+        ent1_id = arbiter.shapes[0].body.data
+        ent2_id = arbiter.shapes[1].body.data
+        return False
+```
+
+All callbacks for the physics engine receive the args 'space', 'arbiter'. The space is the Cymunk Space object. Of more interest is the arbiter, this is a object that includes data about a collision. In Chipmunk2d, collisions occur between 'shapes' instead of bodies. So first we must access the shapes that happened in our collision, and then the body the shapes are attached to. The data attribute of the Cymunk Body has been bound to your entity_id by the CymunkPhysics GameSystem. For now, we just need to return False so that the asteroids go back to drifting as normal. 
+
+Finally, we need to add another step to our initialization process. We must tell our physics system about the begin_collide_with_boundary callback, and which collision pairs to call it on. 
+
+```python
+     def init_game(self, dt):
+        self.setup_map()
+        self.setup_states()
+        self.set_state()
+        self.setup_boundary()
+        self.setup_collision_callbacks()
+        self.draw_some_stuff()
+        Clock.schedule_interval(self.update, 0)
+
+    def setup_collision_callbacks(self):
+        systems = self.gameworld.systems
+        physics_system = systems['physics']
+        boundary_system = systems['boundary']
+        physics_system.add_collision_handler(
+            1, 2, begin_func=boundary_system.begin_collide_with_boundary)
+```
+
+Finally, we want to add another callback to this same pair, except on the separate event. 
+
+Coming Soon: Working Out Some Bugs
