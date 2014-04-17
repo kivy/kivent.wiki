@@ -218,7 +218,7 @@ class TestGame(Widget):
 
 ```
 
-We need to add a GameScreenManager to our Widget Tree now.  You can use this ScreenManager to handle your UI elements.  We add it on top of our GameWorld widget so that we know it will render on top. 
+We need to add a GameScreenManager to our Widget Tree now.  You can use this ScreenManager to handle your UI elements.  We add it on top of our GameWorld widget so that we know it will render on top. We need to make sure GameWorld's gamescreenmanager ObjectProperty references our GameScreenManager, and we need to add at least one GameScreen with the name we referenced in our add state.
 
 
 ```kv
@@ -226,6 +226,7 @@ We need to add a GameScreenManager to our Widget Tree now.  You can use this Scr
     gameworld: gameworld
     GameWorld:
         id: gameworld
+        gamescreenmanager: gamescreenmanager
         PositionSystem:
             system_id: 'position'
             gameworld: gameworld
@@ -252,6 +253,8 @@ We need to add a GameScreenManager to our Widget Tree now.  You can use this Scr
         size: root.size
         pos: root.pos
         gameworld: gameworld
+        GameScreen:
+            name: 'main'
 
 ```
 
