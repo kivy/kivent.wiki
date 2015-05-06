@@ -105,6 +105,11 @@ if __name__ == '__main__':
 
 Setting up the gameworld state. The **add_state** function allows us to define states which will control which GameSystem have been added or removed from the widget tree, and are paused or unpaused, controlling the flow of your update loop. In addition you can specify the screen in the GameScreenManager to associate with this state. We must then set our GameWorld to one of the states we create to start the flow of our game.
 
+On starting up your application you should receive a black screen (as we haven't added anything yet) and see some log output that looks like: 
+
+[INFO   ] [KivEnt      ] We will need 384 KiB for game, we have 102400 KiB
+
+This is the total space we have reserved for our game, and the amount that we are actually using between all initialized GameSystems and the entity array itself. While not a count of the total memory your app will consume, as any python logic and the interpreter itself will take up a significant amount of memory as well, but it will help you reason about the size of the data your game logic is introducing and processing. This will ensure we do a minimum amount of memory allocation as a result of the game logic we will be introducing. Here we see only the amount of memory that will be required to hold 10,000 entities with 8 components each in the entities array.
 
 
 [Continue to Getting Started 2: Adding the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-2:-Adding-the-Physics-System)
