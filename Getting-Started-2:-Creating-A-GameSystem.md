@@ -785,7 +785,9 @@ cdef class VelocitySystem2D(StaticMemGameSystem):
 
 Factory.register('VelocitySystem2D', cls=VelocitySystem2D)
 ```
+```
 __init__.py
+```
 ```python
 import velocity
 ```
