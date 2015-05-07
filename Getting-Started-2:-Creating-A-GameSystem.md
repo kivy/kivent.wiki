@@ -285,8 +285,9 @@ A cython file is a bit more complicated because we are going to have to include 
 * velocity_module/velocity.pxd <- the header file for our new cythonized system
 * setup.py <- the instructions for compiling our new cython module
 
-###The Header
-The file declares what types and classes are exposed by this module for cimporting into other modules. Anything we want to use from other cython modules should be included here. A simple one for our GameSystem will look like
+###The Header (velocity.pxd)
+The file declares what types and classes are exposed by this module for cimporting into other modules. Anything we want to use from other cython modules should be included here. A simple one for our GameSystem will look like:
+
 ```pxd
 from kivent_core.systems.staticmemgamesystem cimport (StaticMemGameSystem, 
     MemComponent)
@@ -305,3 +306,117 @@ cdef class VelocityComponent2D(MemComponent):
 cdef class VelocitySystem2D(StaticMemGameSystem):
     pass
 ```
+
+Here we must declare the C struct that will hold our velocity system data. The first attribute of any component struct should always be the entity_id. This is used internally to help keep track of active components during processing. The cdefed Component that will allow python interaction with that C struct and the cdefed GameSystem. We change to inheriting from StaticMemGameSystem instead of GameSystem as we are no longer going to use the dynamic GameSystem logic.
+
+###The Implementation (velocity.pyx)
+Here we will define both VelocitySystem2D and VelocityComponent2D. The component exposes the underlying 
+VelocityStruct2D data for python manipulation:
+
+```pyx
+cdef class VelocityComponent2D(MemComponent):
+
+    property entity_id:
+        def __get__(self):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            return data.entity_id
+
+    property vx:
+        def __get__(self):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            return data.vx
+        def __set__(self, float value):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            data.vx = value
+
+    property vy:
+        def __get__(self):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            return data.vy
+        def __set__(self, float value):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            data.vy = value
+
+    property vel:
+        def __get__(self):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            return (data.vx, data.vy)
+        def __set__(self, tuple new_vel):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            data.vx = new_vel[0]
+            data.vy = new_vel[1]
+```
+
+Here we create properties wrapping the struct data. self.pointer is always a void* object pointing to your data in memory so we must first cast it to the appropriate type before interacting with its data. Other than you can do any python processing of data you need before setting or after getting the raw data.
+
+For the GameSystem the implementation is a little more complicated, in addition to writing a new update function we must handle the logic for creating, clearing, and removing components. 
+
+First we declare our class:
+
+```pyx
+cdef class VelocitySystem2D(StaticMemGameSystem):
+    system_id = StringProperty('velocity')
+    processor = BooleanProperty(True)
+    type_size = NumericProperty(sizeof(VelocityStruct2D))
+    component_type = ObjectProperty(VelocityComponent2D)
+    system_names = ListProperty(['velocity','position'])
+``` 
+
+Here we must tell it the type of Component object that it will be using, we give our system a default name, and we set the size of our VelocityStruct2D. In addition because we will be performing update logic we set processor to True and in the system_names list we include the name of the GameSystems that processing is dependent on. 
+
+Next we handle component creation and removal:
+
+```pyx
+    def init_component(self, unsigned int component_index, 
+        unsigned int entity_id, str zone, args):
+        cdef float vx = args[0]
+        cdef float vy = args[1]
+        cdef MemoryZone memory_zone = self.imz_components.memory_zone
+        cdef VelocityStruct2D* component = <VelocityStruct2D*>(
+            memory_zone.get_pointer(component_index))
+        component.entity_id = entity_id
+        component.vx = vx
+        component.vy = vy
+        return self.entity_components.add_entity(entity_id, zone)
+
+    def clear_component(self, unsigned int component_index):
+        cdef MemoryZone memory_zone = self.imz_components.memory_zone
+        cdef VelocityStruct2D* pointer = <VelocityStruct2D*>(
+            memory_zone.get_pointer(component_index))
+        pointer.entity_id = -1
+        pointer.vx = 0.
+        pointer.vy = 0.
+
+    def remove_component(self, unsigned int component_index):
+        cdef VelocityComponent2D component = self.components[component_index]
+        self.entity_components.remove_entity(component.entity_id)
+        super(VelocitySystem2D, self).remove_component(component_index)
+```
+
+In the init_function we must take the arguments we receive from python and convert them into the static data we are expecting for our components. In addition we must call add_entity on the entity_components object, which will aid in processing. In the clear_component function we set up the logic for clearing a component when it needs to be reused. entity_id should always be set to -1 in this step. What you set the rest of your data to is up to you. Finally in remove_component we must do the opposite of the entity_components.add_entity by calling remove_entity. 
+
+Finally we can write our update function:
+
+```pyx
+    def update(self, dt):
+        gameworld = self.gameworld
+        cdef void** component_data = <void**>(
+            self.entity_components.memory_block.data)
+        cdef unsigned int component_count = self.entity_components.count
+        cdef unsigned int count = self.entity_components.memory_block.count
+        cdef unsigned int i, real_index
+        cdef PositionStruct2D* pos_comp
+        cdef VelocityStruct2D* vel_comp
+
+        for i in range(count):
+            real_index = i*component_count
+            if component_data[real_index] == NULL:
+                continue
+            vel_comp = <VelocityStruct2D*>component_data[real_index]
+            pos_comp = <PositionStruct2D*>component_data[real_index+1]
+            pos_comp.x += vel_comp.vx * dt
+            pos_comp.y += vel_comp.vy * dt
+ ```
+
+Here the code gets a little more complicated as we must retrieve pointers to our components from the entity_components object, we get the raw data by accessing the data object of its memory_block. We then iterate through this data. We must calculate the real_index value as there are count sets of component_count pointers contained in the pointer array. If the first value at real_index is NULL, just like when the component was found to be None we skip and continue processing. From there we retrieve and cast the actual components. Components will be stored in the order of their names declared in the **system_names** list. A key advantage here is that we no longer have to know about the actual entity containing the components at all. 
+
