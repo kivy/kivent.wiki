@@ -76,4 +76,23 @@ duck typing we need to pass in the arguments to the new velocity component named
                 'renderer'])
 ```
 
-Don't forget to add the name of the GameSystem to the list arg of the GameWorld.init_entity function.
+Don't forget to add the name of the GameSystem to the list arg of the GameWorld.init_entity function. Similarly, we must add our new GameSystem to the state definition:
+
+```python
+    def setup_states(self):
+        self.gameworld.add_state(state_name='main', 
+            systems_added=['renderer'],
+            systems_removed=[], systems_paused=[],
+            systems_unpaused=['renderer', 'velocity'],
+            screenmanager_screen='main')
+```
+
+and to the initialization function:
+
+```python
+    def __init__(self, **kwargs):
+        super(TestGame, self).__init__(**kwargs)
+        self.gameworld.init_gameworld(
+            ['renderer', 'position', 'velocity'],
+            callback=self.init_game)
+```
