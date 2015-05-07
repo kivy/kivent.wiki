@@ -359,7 +359,7 @@ if __name__ == '__main__':
     YourAppNameApp().run()
 ``` 
 ```kv
-#:kivy 1.8.0
+#:kivy 1.9.0
 
 TestGame:
 
