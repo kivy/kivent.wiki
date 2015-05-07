@@ -111,5 +111,248 @@ On starting up your application you should receive a black screen (as we haven't
 
 This is the total space we have reserved for our game, and the amount that we are actually using between all initialized GameSystems and the entity array itself. While not a count of the total memory your app will consume, as any python logic and the interpreter itself will take up a significant amount of memory as well, but it will help you reason about the size of the data your game logic is introducing and processing. This will ensure we do a minimum amount of memory allocation as a result of the game logic we will be introducing. Here we see only the amount of memory that will be required to hold 10,000 entities with 8 components each in the entities array.
 
+## Adding GameSystems
+
+We will start by adding a static renderer, and rendering some stars in the background. This will require adding 2 GameSystems: Renderer and PositionSystem2D. Let's change the TestGame rule to:
+```kv
+<TestGame>:
+    gameworld: gameworld
+    test: 'test'
+    GameWorld:
+        id: gameworld
+        gamescreenmanager: gamescreenmanager
+        size_of_gameworld: 100*1024
+        size_of_entity_block: 128
+        system_count: 2
+        zones: {'general': 10000}
+        PositionSystem2D:
+            system_id: 'position'
+            gameworld: gameworld
+            zones: ['general']
+            size_of_component_block: 128
+        Renderer:
+            gameworld: gameworld
+            system_id: 'renderer'
+            zones: ['general']
+            frame_count: 1
+            updateable: False
+            size_of_batches: 512
+            size_of_component_block: 128
+            shader_source: 'assets/shaders/positionshader.glsl'
+    GameScreenManager:
+        id: gamescreenmanager
+        size: root.size
+        pos: root.pos
+        gameworld: gameworld
+```
+
+###Setting up the PositionSystem2D
+When we declare the PositionSystem2D, we give it a system_id, which is the 'name' of its component, and a zones list, which tells the GameWorld how to allocate the memory for this GameSystem, the count for each zone name in the list will be reserved for this system, making the maximum number of entities that can be supported by this GameSystem the sum of the counts for each zone name. 
+
+###Setting up the Renderer
+We will make this renderer static as we are using it to draw immobile background sprites. This is accomplished by setting the frame count to 1 and updateable to False. **size_of_batches** controls the size of each batch submission to the GPU, Unity3d guys have recommended 1 Mib to 4 Mib sizes, here I have set it to 512 kib. Finally we link our shader using **shader_source**.
+
+###Loading our Assets:
+```python
+texture_manager.load_atlas('assets/background_objects.atlas')
+model_manager.load_textured_rectangle(4, 7., 7., 'star1', 'star1-4')
+model_manager.load_textured_rectangle(4, 10., 10., 'star1', 'star1-4-2')
+```
+
+First we load the atlas containing our textures, and then we load a model of the 'star1' texture with 2 different sizes (7., 7.) and (10., 10.). All of our sprites will share the same model unless we create a copy, as we do when creating the 'star1-4-2' model, this way you can modify some entities model without affecting all entities.
+
+Finally, let us add a new function to our **init_game** method that draws some things.
+
+```python
+lass TestGame(Widget):
+    def __init__(self, **kwargs):
+        super(TestGame, self).__init__(**kwargs)
+        #Add the GameSystem we are initializing to the args in init_gameworld
+        self.gameworld.init_gameworld(
+            ['renderer', 'position'],
+            callback=self.init_game)
+
+    def init_game(self):
+        self.setup_states()
+        self.set_state()
+        self.draw_some_stuff()
+
+    def draw_some_stuff(self):
+        init_entity = self.gameworld.init_entity
+        for x in range(1000):
+            #randomize the position
+            pos = randint(0, Window.width), randint(0, Window.height)
+            #choose between our previously loaded models.
+            vert_mesh_key = choice(['star1-4', 'star1-4-2'])
+            #pass the creation args for our components in a dict with system_id keys.
+            create_dict = {
+                'position': pos,
+                'renderer': {'texture': 'star1', 
+                    'vert_mesh_key': vert_mesh_key},
+            }
+            #in addition to the args dict we pass in a list dictating the order to 
+            #create the components in.
+            ent = init_entity(create_dict, ['position', 'renderer'])
+
+
+    def setup_states(self):
+        #we add 'renderer' to ensure it is on the canvas and unpaused.
+        self.gameworld.add_state(state_name='main', 
+            systems_added=['renderer'],
+            systems_removed=[], systems_paused=[],
+            systems_unpaused=['renderer'],
+            screenmanager_screen='main')
+
+    def set_state(self):
+        self.gameworld.state = 'main'
+```
+
+Now let us add a simple widget to our GameScreenManager to integrate a UI. It will display the fps of our application.
+
+```python
+class DebugPanel(Widget):
+    fps = StringProperty(None)
+
+    def __init__(self, **kwargs):
+        super(DebugPanel, self).__init__(**kwargs)
+        Clock.schedule_once(self.update_fps)
+
+    def update_fps(self,dt):
+        self.fps = str(int(Clock.get_fps()))
+        Clock.schedule_once(self.update_fps, .05)
+```
+
+In the kv we will define:
+```kv
+<GameScreenManager>:
+    MainScreen:
+        id: main_screen
+
+<MainScreen@GameScreen>:
+    name: 'main'
+    FloatLayout:
+        DebugPanel:
+            size_hint: (.2, .1)
+            pos_hint: {'x': .225, 'y': .025}
+
+<DebugPanel>:
+    Label:
+        pos: root.pos
+        size: root.size
+        font_size: root.size[1]*.5
+        halign: 'center'
+        valign: 'middle'
+        color: (1,1,1,1)
+        text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
+```
+Now if we run our application we should get some more output about Kivent:
+Here we can see how much memory each of our systems will take, and some feedback about how many entities KivEnt estimates you will be able to render per batch. 
+
+```
+[INFO   ] [Kivent      ] position allocated 1280 KiB
+[INFO   ] [KivEnt      ] Batches for canvas: <kivy.graphics.instructions.RenderContext object at 0x7f80958f4650> will have 32768 verts and VBO will be 512 in KiB per frame with 20 total vbos, an estimated 8192 enities fit in each batch with 4 verts per entity
+[INFO   ] [Kivent      ] renderer allocated 26260 KiB
+[INFO   ] [KivEnt      ] We will need 28820 KiB for game, we have 102400 KiB
+```
+
+Let's draw more objects than we reserved, change the **draw_some_stuff** function to draw 12,000 entities.
+
+```python
+    def draw_some_stuff(self):
+        init_entity = self.gameworld.init_entity
+        for x in range(12000):
+```
+We will get a traceback:
+
+```
+   File "main.py", line 41, in draw_some_stuff
+     ent = init_entity(create_dict, ['position', 'renderer'])
+   File "kivent_core/gameworld.pyx", line 357, in kivent_core.gameworld.GameWorld.init_entity (kivent_core/gameworld.c:6724)
+   File "kivent_core/gameworld.pyx", line 338, in kivent_core.gameworld.GameWorld.get_entity (kivent_core/gameworld.c:6530)
+   File "kivent_core/managers/entity_manager.pyx", line 139, in kivent_core.managers.entity_manager.EntityManager.generate_entity (kivent_core/managers/entity_manager.c:2084)
+   File "kivent_core/memory_handlers/zone.pyx", line 271, in kivent_core.memory_handlers.zone.MemoryZone.get_free_slot (kivent_core/memory_handlers/zone.c:2527)
+   File "kivent_core/memory_handlers/pool.pyx", line 170, in kivent_core.memory_handlers.pool.MemoryPool.get_free_slot (kivent_core/memory_handlers/pool.c:1627)
+ MemoryError
+```
+
+If you are receiving a memory error you either need to increase the total memory available for your game or you need to raise the count for how many entities are in the zone you are creating your entity in.
+
+
+Full code:
+```python
+from kivy.app import App
+from kivy.uix.widget import Widget
+from kivy.clock import Clock
+from kivy.core.window import Window
+from random import randint, choice
+import kivent_core
+from kivent_core.gameworld import GameWorld
+from kivent_core.systems.position_systems import PositionSystem2D
+from kivent_core.systems.renderers import Renderer
+from kivent_core.managers.resource_managers import (texture_manager, 
+     model_manager)
+from kivy.properties import StringProperty
+
+texture_manager.load_atlas('assets/background_objects.atlas')
+model_manager.load_textured_rectangle(4, 7., 7., 'star1', 'star1-4')
+model_manager.load_textured_rectangle(4, 10., 10., 'star1', 'star1-4-2')
+
+
+class TestGame(Widget):
+    def __init__(self, **kwargs):
+        super(TestGame, self).__init__(**kwargs)
+        self.gameworld.init_gameworld(
+            ['renderer', 'position'],
+            callback=self.init_game)
+
+    def init_game(self):
+        self.setup_states()
+        self.set_state()
+        self.draw_some_stuff()
+
+    def draw_some_stuff(self):
+        init_entity = self.gameworld.init_entity
+        for x in range(12000):
+            pos = randint(0, Window.width), randint(0, Window.height)
+            vert_mesh_key = choice(['star1-4', 'star1-4-2'])
+            create_dict = {
+                'position': pos,
+                'renderer': {'texture': 'star1', 
+                    'vert_mesh_key': vert_mesh_key},
+            }
+            ent = init_entity(create_dict, ['position', 'renderer'])
+
+
+    def setup_states(self):
+        self.gameworld.add_state(state_name='main', 
+            systems_added=['renderer'],
+            systems_removed=[], systems_paused=[],
+            systems_unpaused=['renderer'],
+            screenmanager_screen='main')
+
+    def set_state(self):
+        self.gameworld.state = 'main'
+
+class DebugPanel(Widget):
+    fps = StringProperty(None)
+
+    def __init__(self, **kwargs):
+        super(DebugPanel, self).__init__(**kwargs)
+        Clock.schedule_once(self.update_fps)
+
+    def update_fps(self,dt):
+        self.fps = str(int(Clock.get_fps()))
+        Clock.schedule_once(self.update_fps, .05)
+
+
+class YourAppNameApp(App):
+    def build(self):
+        Window.clearcolor = (0, 0, 0, 1.)
+
+
+if __name__ == '__main__':
+    YourAppNameApp().run()
+```
+```
 
 [Continue to Getting Started 2: Adding the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-2:-Adding-the-Physics-System)
