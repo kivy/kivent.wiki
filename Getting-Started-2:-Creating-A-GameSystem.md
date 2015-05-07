@@ -519,3 +519,273 @@ Now to build the module run:
 ```
 python setup.py build_ext --inplace
 ```
+Now modify our main.py to use the cythonized module:
+```python
+from kivy.app import App
+from kivy.uix.widget import Widget
+from kivy.clock import Clock
+from kivy.core.window import Window
+from random import randint, choice
+import kivent_core
+from kivent_core.gameworld import GameWorld
+from kivent_core.systems.position_systems import PositionSystem2D
+from kivent_core.systems.renderers import Renderer
+from kivent_core.systems.gamesystem import GameSystem
+from kivent_core.managers.resource_managers import (
+    texture_manager, model_manager)
+from kivy.properties import StringProperty
+from kivy.factory import Factory
+from velocity_module.velocity import VelocitySystem2D
+
+
+texture_manager.load_atlas('assets/background_objects.atlas')
+model_manager.load_textured_rectangle(4, 7., 7., 'star1', 'star1-4')
+model_manager.load_textured_rectangle(4, 10., 10., 'star1', 'star1-4-2')
+
+
+class TestGame(Widget):
+    def __init__(self, **kwargs):
+        super(TestGame, self).__init__(**kwargs)
+        self.gameworld.init_gameworld(
+            ['renderer', 'position', 'velocity'],
+            callback=self.init_game)
+
+    def init_game(self):
+        self.setup_states()
+        self.set_state()
+        self.draw_some_stuff()
+
+    def draw_some_stuff(self):
+        init_entity = self.gameworld.init_entity
+        for x in range(40000):
+            pos = randint(0, Window.width), randint(0, Window.height)
+            vert_mesh_key = choice(['star1-4', 'star1-4-2'])
+            create_dict = {
+                'position': pos,
+                'velocity': (randint(-75, 75), randint(-75, 75)),
+                'renderer': {'texture': 'star1', 
+                    'vert_mesh_key': vert_mesh_key},
+            }
+            ent = init_entity(create_dict, ['position', 'velocity', 
+                'renderer'])
+
+
+    def setup_states(self):
+        self.gameworld.add_state(state_name='main', 
+            systems_added=['renderer'],
+            systems_removed=[], systems_paused=[],
+            systems_unpaused=['renderer', 'velocity'],
+            screenmanager_screen='main')
+
+    def set_state(self):
+        self.gameworld.state = 'main'
+
+
+class DebugPanel(Widget):
+    fps = StringProperty(None)
+
+    def __init__(self, **kwargs):
+        super(DebugPanel, self).__init__(**kwargs)
+        Clock.schedule_once(self.update_fps)
+
+    def update_fps(self,dt):
+        self.fps = str(int(Clock.get_fps()))
+        Clock.schedule_once(self.update_fps, .05)
+
+
+class CythonVelApp(App):
+    def build(self):
+        Window.clearcolor = (0, 0, 0, 1.)
+
+
+if __name__ == '__main__':
+    CythonVelApp().run()
+```
+
+and the kv file (note that we must add the zones declaration to our VelocitySystem2D)
+
+```kv
+#:kivy 1.8.0
+
+TestGame:
+
+<TestGame>:
+    gameworld: gameworld
+    test: 'test'
+    GameWorld:
+        id: gameworld
+        gamescreenmanager: gamescreenmanager
+        size_of_gameworld: 100*1024
+        size_of_entity_block: 128
+        system_count: 4
+        zones: {'general': 100000}
+        PositionSystem2D:
+            system_id: 'position'
+            gameworld: gameworld
+            zones: ['general']
+            size_of_component_block: 128
+        VelocitySystem2D:
+            system_id: 'velocity'
+            gameworld: gameworld
+            zones: ['general']
+            updateable: True
+        Renderer:
+            gameworld: gameworld
+            system_id: 'renderer'
+            zones: ['general']
+            frame_count: 2
+            updateable: True
+            size_of_batches: 1024
+            size_of_component_block: 128
+            shader_source: 'assets/shaders/positionshader.glsl'
+    GameScreenManager:
+        id: gamescreenmanager
+        size: root.size
+        pos: root.pos
+        gameworld: gameworld
+
+<GameScreenManager>:
+    MainScreen:
+        id: main_screen
+
+<MainScreen@GameScreen>:
+    name: 'main'
+    FloatLayout:
+        DebugPanel:
+            size_hint: (.2, .1)
+            pos_hint: {'x': .225, 'y': .025}
+
+
+<DebugPanel>:
+    Label:
+        pos: root.pos
+        size: root.size
+        font_size: root.size[1]*.5
+        halign: 'center'
+        valign: 'middle'
+        color: (1,1,1,1)
+        text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
+```
+
+###Full Cython Module
+velocity.pxd
+```pxd
+from kivent_core.systems.staticmemgamesystem cimport (StaticMemGameSystem, 
+    MemComponent)
+
+
+ctypedef struct VelocityStruct2D:
+    unsigned int entity_id
+    float vx
+    float vy
+
+
+cdef class VelocityComponent2D(MemComponent):
+    pass
+
+
+cdef class VelocitySystem2D(StaticMemGameSystem):
+    pass
+```
+velocity.pyx
+```pyx
+from kivent_core.systems.staticmemgamesystem cimport (StaticMemGameSystem, 
+    MemComponent)
+from kivent_core.memory_handlers.zone cimport MemoryZone
+from kivy.factory import Factory
+from kivy.properties import (ObjectProperty, NumericProperty, ListProperty, 
+    BooleanProperty, StringProperty)
+from kivent_core.systems.position_systems cimport PositionStruct2D
+
+
+cdef class VelocityComponent2D(MemComponent):
+
+    property entity_id:
+        def __get__(self):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            return data.entity_id
+
+    property vx:
+        def __get__(self):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            return data.vx
+        def __set__(self, float value):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            data.vx = value
+
+    property vy:
+        def __get__(self):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            return data.vy
+        def __set__(self, float value):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            data.vy = value
+
+    property vel:
+        def __get__(self):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            return (data.vx, data.vy)
+        def __set__(self, tuple new_vel):
+            cdef VelocityStruct2D* data = <VelocityStruct2D*>self.pointer
+            data.vx = new_vel[0]
+            data.vy = new_vel[1]
+
+
+cdef class VelocitySystem2D(StaticMemGameSystem):
+    system_id = StringProperty('velocity')
+    processor = BooleanProperty(True)
+    type_size = NumericProperty(sizeof(VelocityStruct2D))
+    component_type = ObjectProperty(VelocityComponent2D)
+    system_names = ListProperty(['velocity','position'])
+        
+    def init_component(self, unsigned int component_index, 
+        unsigned int entity_id, str zone, args):
+        cdef float vx = args[0]
+        cdef float vy = args[1]
+        cdef MemoryZone memory_zone = self.imz_components.memory_zone
+        cdef VelocityStruct2D* component = <VelocityStruct2D*>(
+            memory_zone.get_pointer(component_index))
+        component.entity_id = entity_id
+        component.vx = vx
+        component.vy = vy
+        return self.entity_components.add_entity(entity_id, zone)
+
+    def clear_component(self, unsigned int component_index):
+        cdef MemoryZone memory_zone = self.imz_components.memory_zone
+        cdef VelocityStruct2D* pointer = <VelocityStruct2D*>(
+            memory_zone.get_pointer(component_index))
+        pointer.entity_id = -1
+        pointer.vx = 0.
+        pointer.vy = 0.
+
+    def remove_component(self, unsigned int component_index):
+        cdef VelocityComponent2D component = self.components[component_index]
+        self.entity_components.remove_entity(component.entity_id)
+        super(VelocitySystem2D, self).remove_component(component_index)
+
+    def update(self, dt):
+        gameworld = self.gameworld
+        cdef void** component_data = <void**>(
+            self.entity_components.memory_block.data)
+        cdef unsigned int component_count = self.entity_components.count
+        cdef unsigned int count = self.entity_components.memory_block.count
+        cdef unsigned int i, real_index
+        cdef PositionStruct2D* pos_comp
+        cdef VelocityStruct2D* vel_comp
+
+        for i in range(count):
+            real_index = i*component_count
+            if component_data[real_index] == NULL:
+                continue
+            vel_comp = <VelocityStruct2D*>component_data[real_index]
+            pos_comp = <PositionStruct2D*>component_data[real_index+1]
+            pos_comp.x += vel_comp.vx * dt
+            pos_comp.y += vel_comp.vy * dt
+ 
+
+Factory.register('VelocitySystem2D', cls=VelocitySystem2D)
+```
+__init__.py
+```python
+import velocity
+```
