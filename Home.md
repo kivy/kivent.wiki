@@ -3,4 +3,4 @@ KivEnt is a group of widgets for the [Kivy framework](http://www.kivy.org) desig
 
 * [An Introduction to KivEnt](https://github.com/Kovak/KivEnt/wiki/An-Introduction-to-KivEnt)
 * [Getting Started Tutorial 1](https://github.com/Kovak/KivEnt/wiki/Getting-Started-1:-Setting-Up-an-App)
-* [Getting Started Tutorial 2](https://github.com/Kovak/KivEnt/wiki/Getting-Started-2:-Adding-the-Physics-System)
+* [Getting Started Tutorial 2](https://github.com/Kovak/KivEnt/wiki/Getting-Started-2:-Creating-A-GameSystem)
