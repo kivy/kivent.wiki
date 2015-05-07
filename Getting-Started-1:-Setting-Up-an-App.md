@@ -416,4 +416,4 @@ TestGame:
         text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
 ```
 
-[Continue to Getting Started 2: Adding the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-2:-Adding-the-Physics-System)
+[Continue to Getting Started 2: Creating a GameSystem](https://github.com/Kovak/KivEnt/wiki/Getting-Started-2:-Creating-A-GameSystem)
