@@ -27,6 +27,14 @@ class VelocitySystem2D(GameSystem):
                 position_comp.y += component.vy * dt
 ```
 
+We must also Factory.register our new GameSystem due to a complication in KivEnt's implementation compared to a basic Kivy widget which does this for you automatically.
+
+```python
+from kivy.factory import Factory
+
+Factory.register('VelocitySystem2D', cls=VelocitySystem2D)
+```
+
 Next we update the kv tree, adding our new GameSystem and marking it as updateable:
 
 ```kv
