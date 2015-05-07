@@ -519,6 +519,7 @@ Now to build the module run:
 ```
 python setup.py build_ext --inplace
 ```
+###Using the Velocity Module
 Now modify our main.py to use the cythonized module:
 ```python
 from kivy.app import App
@@ -605,7 +606,7 @@ if __name__ == '__main__':
 and the kv file (note that we must add the zones declaration to our VelocitySystem2D)
 
 ```kv
-#:kivy 1.8.0
+#:kivy 1.9.0
 
 TestGame:
 
@@ -666,6 +667,14 @@ TestGame:
         color: (1,1,1,1)
         text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
 ```
+
+Now some FPS numbers for the cythonized version
+* 10000 - 60 FPS
+* 20000 - 60 FPS
+* 30000 - 40 FPS
+* 40000 - 30 FPS
+* 100000 - 1-5 FPS
+
 
 ###Full Cython Module
 velocity.pxd
