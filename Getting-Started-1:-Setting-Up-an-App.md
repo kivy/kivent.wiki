@@ -184,14 +184,15 @@ lass TestGame(Widget):
             pos = randint(0, Window.width), randint(0, Window.height)
             #choose between our previously loaded models.
             vert_mesh_key = choice(['star1-4', 'star1-4-2'])
-            #pass the creation args for our components in a dict with system_id keys.
+            #pass the creation args for our components in a dict
+            #with system_id keys.
             create_dict = {
                 'position': pos,
                 'renderer': {'texture': 'star1', 
                     'vert_mesh_key': vert_mesh_key},
             }
-            #in addition to the args dict we pass in a list dictating the order to 
-            #create the components in.
+            #in addition to the args dict we pass in a list dictating 
+            #the order to create the components in.
             ent = init_entity(create_dict, ['position', 'renderer'])
 
 
@@ -353,6 +354,62 @@ class YourAppNameApp(App):
 if __name__ == '__main__':
     YourAppNameApp().run()
 ```
+```kv
+#:kivy 1.8.0
+
+TestGame:
+
+<TestGame>:
+    gameworld: gameworld
+    test: 'test'
+    GameWorld:
+        id: gameworld
+        gamescreenmanager: gamescreenmanager
+        size_of_gameworld: 100*1024
+        size_of_entity_block: 128
+        system_count: 2
+        zones: {'general': 10000}
+        PositionSystem2D:
+            system_id: 'position'
+            gameworld: gameworld
+            zones: ['general']
+            size_of_component_block: 128
+        Renderer:
+            gameworld: gameworld
+            system_id: 'renderer'
+            zones: ['general']
+            frame_count: 1
+            updateable: False
+            size_of_batches: 512
+            size_of_component_block: 128
+            shader_source: 'assets/shaders/positionshader.glsl'
+    GameScreenManager:
+        id: gamescreenmanager
+        size: root.size
+        pos: root.pos
+        gameworld: gameworld
+
+<GameScreenManager>:
+    MainScreen:
+        id: main_screen
+
+<MainScreen@GameScreen>:
+    name: 'main'
+    FloatLayout:
+        DebugPanel:
+            size_hint: (.2, .1)
+            pos_hint: {'x': .225, 'y': .025}
+
+
+<DebugPanel>:
+    Label:
+        pos: root.pos
+        size: root.size
+        font_size: root.size[1]*.5
+        halign: 'center'
+        valign: 'middle'
+        color: (1,1,1,1)
+        text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
 ```
 
 [Continue to Getting Started 2: Adding the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-2:-Adding-the-Physics-System)
