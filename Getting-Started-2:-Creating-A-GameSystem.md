@@ -107,6 +107,9 @@ and to the initialization function:
 ```
 
 ###Full Python GameSystem Code
+
+The full code for this version of our GameSystem is here:
+
 ```python
 from kivy.app import App
 from kivy.uix.widget import Widget
@@ -263,4 +266,42 @@ TestGame:
         valign: 'middle'
         color: (1,1,1,1)
         text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
+```
+
+On my desktop this can handle about 8000 entities with the velocity component before performance begins to rapidly fall off:
+
+* 6000 - 60 FPS
+* 8000 - 40 FPS
+* 9000 - 25 FPS
+* 10000 - 3 FPS
+
+Let us see what we can do by cythonizing our new GameSystem and making the component data static.
+
+##Cython GameSystem
+
+A cython file is a bit more complicated because we are going to have to include compilation instructions, a header file, and the actual code. This will result in us introducing more structure to our project:
+* velocity_module/__init__.py  <- we must include an __init__ just like any other submodule
+* velocity_module/velocity.pyx <- the equivalent of our .py file in cython
+* velocity_module/velocity.pxd <- the header file for our new cythonized system
+* setup.py <- the instructions for compiling our new cython module
+
+###The Header
+The file declares what types and classes are exposed by this module for cimporting into other modules. Anything we want to use from other cython modules should be included here. A simple one for our GameSystem will look like
+```pxd
+from kivent_core.systems.staticmemgamesystem cimport (StaticMemGameSystem, 
+    MemComponent)
+
+
+ctypedef struct VelocityStruct2D:
+    unsigned int entity_id
+    float vx
+    float vy
+
+
+cdef class VelocityComponent2D(MemComponent):
+    pass
+
+
+cdef class VelocitySystem2D(StaticMemGameSystem):
+    pass
 ```
