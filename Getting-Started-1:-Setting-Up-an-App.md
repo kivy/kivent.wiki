@@ -161,6 +161,7 @@ model_manager.load_textured_rectangle(4, 10., 10., 'star1', 'star1-4-2')
 
 First we load the atlas containing our textures, and then we load a model of the 'star1' texture with 2 different sizes (7., 7.) and (10., 10.). All of our sprites will share the same model unless we create a copy, as we do when creating the 'star1-4-2' model, this way you can modify some entities model without affecting all entities.
 
+###Creating Entities
 Finally, let us add a new function to our **init_game** method that draws some things.
 
 ```python
@@ -208,6 +209,7 @@ lass TestGame(Widget):
         self.gameworld.state = 'main'
 ```
 
+###Adding a UI Widget
 Now let us add a simple widget to our GameScreenManager to integrate a UI. It will display the fps of our application.
 
 ```python
@@ -246,6 +248,8 @@ In the kv we will define:
         color: (1,1,1,1)
         text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
 ```
+
+###Memory Usage
 Now if we run our application we should get some more output about Kivent:
 Here we can see how much memory each of our systems will take, and some feedback about how many entities KivEnt estimates you will be able to render per batch. 
 
@@ -279,7 +283,7 @@ We will get a traceback:
 If you are receiving a memory error you either need to increase the total memory available for your game or you need to raise the count for how many entities are in the zone you are creating your entity in.
 
 
-Full code:
+###Full code:
 ```python
 from kivy.app import App
 from kivy.uix.widget import Widget
@@ -353,7 +357,7 @@ class YourAppNameApp(App):
 
 if __name__ == '__main__':
     YourAppNameApp().run()
-```
+``` 
 ```kv
 #:kivy 1.8.0
 
