@@ -395,7 +395,7 @@ Next we handle component creation and removal:
 
 In the init_function we must take the arguments we receive from python and convert them into the static data we are expecting for our components. In addition we must call add_entity on the entity_components object, which will aid in processing. In the clear_component function we set up the logic for clearing a component when it needs to be reused. entity_id should always be set to -1 in this step. What you set the rest of your data to is up to you. Finally in remove_component we must do the opposite of the entity_components.add_entity by calling remove_entity. 
 
-Finally we can write our update function:
+Now we can write our update function, this will be a little more verbose as we must declare the typing on some of our objects.:
 
 ```pyx
     def update(self, dt):
@@ -420,3 +420,7 @@ Finally we can write our update function:
 
 Here the code gets a little more complicated as we must retrieve pointers to our components from the entity_components object, we get the raw data by accessing the data object of its memory_block. We then iterate through this data. We must calculate the real_index value as there are count sets of component_count pointers contained in the pointer array. If the first value at real_index is NULL, just like when the component was found to be None we skip and continue processing. From there we retrieve and cast the actual components. Components will be stored in the order of their names declared in the **system_names** list. A key advantage here is that we no longer have to know about the actual entity containing the components at all. 
 
+Finally just as before, Factory.register our GameSystem:
+```pyx
+Factory.register('VelocitySystem2D', cls=VelocitySystem2D)
+```
