@@ -1,6 +1,6 @@
 KivEnt is a Game Engine designed for the Kivy Framework
 
-With KivEnt, your game will be made up of 4 things: 
+With KivEnt, your game will be made up of 4 main types of objects: 
 * GameWorld - Orchestrates entities and GameSystems 
 * Entities - Associates Components
 * Components - Holds data for GameSystem
