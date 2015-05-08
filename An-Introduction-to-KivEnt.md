@@ -2,9 +2,9 @@ KivEnt is a Game Engine designed for the Kivy Framework
 
 With KivEnt, your game will be made up of 4 things: 
 1. GameWorld
-2. Entities
-3. Components
-4. GameSystems
+1. Entities
+1. Components
+1. GameSystems
 
 ##The GameWorld
 GameWorld is responsible for managing your game, driving the update loop, generating entities, and managing the state of the GameSystem that perform your game logic. Your game will sit entirely in the GameWorld widget and that widget can be placed inside other Kivy widgets as normal, in this way you can embed the game part of your application in a larger Kivy application.
