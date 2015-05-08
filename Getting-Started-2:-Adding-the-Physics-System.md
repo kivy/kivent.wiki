@@ -1,170 +1,51 @@
-# The Physics System
+# The CymunkPhysics System
 
-In this tutorial we will add physics objects to our example application from [Getting Started: 1](https://github.com/Kovak/KivEnt/wiki/Getting-Started-1:-Setting-Up-an-App). Three new GameSystem will be introduced: DynamicRenderer, RotateSystem and CymunkPhysics.
+In this tutorial we will add physics objects to our example application from [Getting Started: 1](https://github.com/Kovak/KivEnt/wiki/Getting-Started-1:-Setting-Up-an-App). 
 
-Our GameWorld currently looks like:
-
-```kv
-<TestGame>:
-    gameworld: gameworld
-    GameWorld:
-        id: gameworld
-        gamescreenmanager: gamescreenmanager
-        PositionSystem:
-            system_id: 'position'
-            gameworld: gameworld
-        GameView:
-            system_id: 'gameview'
-            focus_entity: False
-            updateable: False
-            gameworld: gameworld
-            pos: root.pos
-            do_scroll: False
-            size: root.size
-        GameMap:
-            system_id: 'map'
-            map_size: root.size
-            gameworld: gameworld
-        Renderer:
-            gameworld: gameworld
-            system_id: 'renderer'
-            shader_source: 'assets/glsl/positionshader.glsl'
-            atlas_dir: 'assets/'
-            atlas: 'background_objects'
-```
-
-We need to add the RotateSystem as this is where the CymunkPhysics GameSystem will store data about the rotation of the entity. 
+##Setting Up The Dependent Systems
+Currently we have a renderer that is only good for position data. Our physics objects will rotate so we need to use a renderer with a different vertex shader, and an appropriate shader. We will add 3 GameSystems: RotateSystem2D, CymunkPhysics, and RotateRenderer (replacing the old renderer). Note that the new renderer uses the 'positionrotateshader.glsl' instead of 'positionshader.glsl' we used in the last few examples.
 
 ```kv
 <TestGame>:
     gameworld: gameworld
+    app: app
     GameWorld:
         id: gameworld
         gamescreenmanager: gamescreenmanager
-        PositionSystem:
+        size_of_gameworld: 100*1024
+        zones: {'general': 20000}
+        PositionSystem2D:
             system_id: 'position'
             gameworld: gameworld
-        RotateSystem:
+            zones: ['general']
+        RotateSystem2D:
             system_id: 'rotate'
             gameworld: gameworld
-        GameView:
-            system_id: 'gameview'
-            focus_entity: False
-            updateable: True
+            zones: ['general']
+        RotateRenderer:
             gameworld: gameworld
-            pos: root.pos
-            do_scroll: False
-            size: root.size
-        GameMap:
-            system_id: 'map'
-            map_size: root.size
-            gameworld: gameworld
-        Renderer:
-            gameworld: gameworld
-            system_id: 'renderer'
-            shader_source: 'assets/glsl/positionshader.glsl'
-            atlas_dir: 'assets/'
-            atlas: 'background_objects'
-        DynamicRenderer:
-            gameworld: gameworld
-            system_id: 'physics_renderer'
+            zones: ['general']
             shader_source: 'assets/glsl/positionrotateshader.glsl'
-            atlas_dir: 'assets/'
-            atlas: 'background_objects'
-            physics_system: 'physics'
         CymunkPhysics:
             gameworld: root.gameworld
-            system_id: 'physics'
-            viewport: 'gameview'
+            zones: ['general']
+    GameScreenManager:
+        id: gamescreenmanager
+        size: root.size
+        pos: root.pos
+        gameworld: gameworld
 ```
 
-CymunkPhysics is a GameSystem that depends on having a GameView in order to retrieve some data required for operation. We must pass the system_id of the active GameView into our system using the viewport StringProperty. Finally, DynamicRenderer is designed specifically for rendering entities that belong to a CymunkPhysics system. We must pass the system_id of our physics system into the DynamicRenderer physics_system StringProperty. Finally, we must provide a appropriate shader for handling both positional and rotational data. The code for this shader is reproduced below: 
-
-```glsl
----VERTEX SHADER---
-#ifdef GL_ES
-    precision highp float;
-#endif
-
-/* Outputs to the fragment shader */
-varying vec4 frag_color;
-varying vec2 tex_coord0;
-
-/* vertex attributes */
-attribute vec2     vPosition;
-attribute vec2     vTexCoords0;
-attribute vec2     vCenter;
-attribute float    vRotation;
-
-/* uniform variables */
-uniform mat4       modelview_mat;
-uniform mat4       projection_mat;
-uniform vec4       color;
-uniform float      opacity;
-
-void main (void) {
-  frag_color = color * vec4(1.0, 1.0, 1.0, opacity);
-  tex_coord0 = vTexCoords0;
-  float a_sin = sin(vRotation);
-  float a_cos = cos(vRotation);
-  mat4 rot_mat = mat4(a_cos, -a_sin, 0.0, 0.0,
-                    a_sin, a_cos, 0.0, 0.0,
-                    0.0, 0.0, 1.0, 0.0,
-                    0.0, 0.0, 0.0, 1.0 );
-  mat4 trans_mat = mat4(1.0, 0.0, 0.0, vCenter.x,
-              0.0, 1.0, 0.0, vCenter.y,
-              0.0, 0.0, 1.0, 0.0,
-              0.0, 0.0, 0.0, 1.0);
-  vec4 pos = vec4(vPosition.xy*.5, 0.0, 1.0);
-  vec4 trans_pos = pos * rot_mat * trans_mat;
-  gl_Position = projection_mat * modelview_mat * trans_pos;
-
-}
-
-
----FRAGMENT SHADER---
-#ifdef GL_ES
-    precision highp float;
-#endif
-
-/* Outputs from the vertex shader */
-varying vec4 frag_color;
-varying vec2 tex_coord0;
-
-/* uniform texture samplers */
-uniform sampler2D texture0;
-
-void main (void){
-    gl_FragColor = frag_color * texture2D(texture0, tex_coord0);
-}
-```
-
-Since DynamicRenderer also uses canvas, and both DynamicRenderer and CymunkPhysics are updateable we need to update the information for our 'main' state.
+##Initializing a Physics Entity
+Let's modify our create entity function to look like this:
 
 ```python
-    def setup_states(self):
-        self.gameworld.add_state(state_name='main', 
-            systems_added=['renderer', 'physics_renderer'],
-            systems_removed=[], systems_paused=[],
-            systems_unpaused=['renderer', 'physics_renderer'],
-            screenmanager_screen='main')
-```
-
-Now we are ready to draw our new objects using the CymunkPhysics and DynamicRenderer system. The code below will draw several of the asteroids from the first tutorial as Circle Shapes in Chipmunk2d. We want to initialize the systems in the order of Position, Rotate, and then CymunkPhysics as this system depends on the PositionSystem and RotateSystem, and finally DynamicRenderer as it depends on all 3 other GameSystem.
-
-```python
-    def draw_some_stuff(self):
-        size = Window.size
-        for x in range(50):
-            pos = (randint(0, size[0]), randint(0, size[1]))
-            self.create_asteroid(pos)
-
     def create_asteroid(self, pos):
-        x_vel = randint(-100, 100)
-        y_vel = randint(-100, 100)
+        x_vel = randint(-500, 500)
+        y_vel = randint(-500, 500)
         angle = radians(randint(-360, 360))
         angular_velocity = radians(randint(-150, -150))
-        shape_dict = {'inner_radius': 0, 'outer_radius': 32, 
+        shape_dict = {'inner_radius': 0, 'outer_radius': 20, 
             'mass': 50, 'offset': (0, 0)}
         col_shape = {'shape_type': 'circle', 'elasticity': .5, 
             'collision_type': 1, 'shape_info': shape_dict, 'friction': 1.0}
@@ -176,119 +57,273 @@ Now we are ready to draw our new objects using the CymunkPhysics and DynamicRend
             'vel_limit': 250, 
             'ang_vel_limit': radians(200), 
             'mass': 50, 'col_shapes': col_shapes}
-        create_component_dict = {'physics': physics_component, 
-            'physics_renderer': {'texture': 'asteroid1', 'size': (64 , 64)}, 
-            'position': pos, 'rotate': 0}
-        component_order = ['position', 'rotate', 
-            'physics', 'physics_renderer']
-        return self.gameworld.init_entity(create_component_dict, component_order)
+        create_component_dict = {'cymunk_physics': physics_component, 
+            'rotate_renderer': {'texture': 'asteroid1', 
+            'size': (45, 45),
+            'render': True}, 
+            'position': pos, 'rotate': 0, }
+        component_order = ['position', 'rotate', 'rotate_renderer', 
+            'cymunk_physics',]
+        return self.gameworld.init_entity(
+            create_component_dict, component_order)
 ```
 
-## Handling Collision
+A physics component is fairly complicated, and you'd be best of reading Chipmunk2D's documentation to understand every parameter here, however the basics are that cymunk support several types of shapes: 'circle', 'box', 'poly', and 'segment' that correspond to various types of geometric objects Chipmunk2D can calculate the physics between. Each shape has different configuration options: [you can find the expected values here](http://kivent.org/docs/physics.html#kivent_cymunk.physics.CymunkPhysics.init_component).
 
-Right now if we let our simulation run forever, the asteroids eventually drift off into space for the most part. By default there are no boundaries to your physics world and things will continue to fall/float forever depending on how you set up your gravity. I want to make our asteroids wrap around like in the actual asteroids game. Let's add one giant physics box to represent our map, and if other entities quit colliding with it we will perform our calculation. We are going to add a new GameSystem to hold this logic and manage the creation of the box.
+In addition, every shape shares many other physics related values such as mass, position, velocity, angle, and so on. We add all these arguments for initializing our physics object and we add a rotate component to receive the physics information. 
 
+##Adding Entities on User Input
+Let's set up a button to draw our entities instead of drawing them in the init_game method. Remove the draw_some_stuff function from our init_game function:
 ```python
-class BoundarySystem(GameSystem):
-
-    def generate_boundary(self):
-        gameworld = self.gameworld
-        map_pos = gameworld.pos
-        map_size = gameworld.currentmap.map_size
-        pos = (map_pos[0] + .5*map_size[0], map_pos[1] + .5*map_size[1])
-        shape_dict = {'width': map_size[0], 'height': map_size[1], 'mass': 0}
-        col_shape_dict = {'shape_type': 'box', 
-            'elasticity': 0.0, 'collision_type': 2, 
-            'shape_info': shape_dict, 'friction': 0.0}
-        physics_component_dict = {'main_shape': 'box', 'velocity': (0, 0), 
-            'position': pos, 'angle':0, 'angular_velocity': 0,
-            'mass': 0, 'vel_limit': 0, 'ang_vel_limit': 0, 
-            'col_shapes': [col_shape_dict]}
-        boundary_system = {}
-        create_component_dict = {
-            'position': pos,
-            'rotate': 0.,
-            'physics': physics_component_dict, 
-            'boundary': boundary_system}
-        component_order = ['position', 'rotate', 
-            'physics', 'boundary']
-        self.gameworld.init_entity(create_component_dict, component_order)
-
-    def clear(self):
-        gameworld = self.gameworld
-        remove = gameworld.timed_remove_entity
-        for entity_id in self.entity_ids:
-            Clock.schedule_once(partial(remove, entity_id))
-```
-
-For this particular system, we are not adding any data to the component at the moment. This is a convenient method of grouping entities, this way if the size of our map changes or something we can easily call BoundarySystem.clear, BoundarySystem.generate_boundary and know we have cleared all our previous boundaries and added the new ones based on whatever conditions have changed. This is also useful when loading new levels or clearing old ones. We could have also accomplished all of this logic inside the TestGame and dispensed with the new GameSystem entirely. I think it is cleaner to use a new GameSystem; plus, if you ever want to add more complex behaviour later, you're ready to go.
-
-Next we add calling the generate_boundary method to our init_game function, and instantiate the new BoundarySystem in our kv definition:
-
-```python
-     def init_game(self, dt):
-        self.setup_map()
+    def init_game(self):
         self.setup_states()
         self.set_state()
-        self.setup_boundary()
-        self.draw_some_stuff()
-        Clock.schedule_interval(self.update, 0)
-
-    def setup_boundary(self):
-        boundary_system = self.gameworld.systems['boundary']
-        boundary_system.generate_boundary()
 ```
+and instead in our KV UI, let's add:
+
 ```kv
+<MainScreen@GameScreen>:
+    name: 'main'
+    FloatLayout:
+        Button:
+            text: 'Draw Some Stuff'
+            size_hint: (.2, .1)
+            pos_hint: {'x': .025, 'y': .025}
+            on_release: app.root.draw_some_stuff()
+        DebugPanel:
+            size_hint: (.2, .1)
+            pos_hint: {'x': .225, 'y': .025}
+        Label:
+            text: str(app.count)
+            size_hint: (.2, .1)
+            font_size: 24
+            pos_hint: {'x': .425, 'y': .025}
+
+```
+
+We'll also add a count NumericProperty to our App class and a label to display the count:
+
+```python
+class YourAppNameApp(App):
+    count = NumericProperty(0)
+```
+
+The new draw_some_stuff function looks like:
+
+```python
+    def draw_some_stuff(self):
+        size = Window.size
+        w, h = size[0], size[1]
+        delete_time = 2.5
+        create_asteroid = self.create_asteroid
+        for x in range(100):
+            pos = (randint(0, w), randint(0, h))
+            ent_id = create_asteroid(pos)
+        self.app.count += 100
+```
+
+##Removing Entities
+Finally, we will remove the entities a certain amount of time after we add them using a kivy Clock.schedule_once.
+
+Add a callback function to clockschedule:
+
+```python
+    def destroy_created_entity(self, ent_id, dt):
+        self.gameworld.remove_entity(ent_id)
+        self.app.count -= 1
+```
+
+Modify the draw_some_stuff function to call this function using the entity_id returned by our create_asteroid function:
+
+```python
+    def draw_some_stuff(self):
+        size = Window.size
+        w, h = size[0], size[1]
+        delete_time = 2.5
+        create_asteroid = self.create_asteroid
+        destroy_ent = self.destroy_created_entity
+        for x in range(100):
+            pos = (randint(0, w), randint(0, h))
+            ent_id = create_asteroid(pos)
+            Clock.schedule_once(partial(destroy_ent, ent_id), delete_time)
+        self.app.count += 100
+```
+
+We use partial to create a function that has the entity_id as an arg and will receive the appropriate dt term from the Kivy Clock.
+
+##Full Code
+```python
+from kivy.app import App
+print('imported kivy')
+from kivy.uix.widget import Widget
+from kivy.clock import Clock
+from kivy.core.window import Window
+from random import randint, choice
+from math import radians, pi, sin, cos
+import kivent_core
+import kivent_cymunk
+from kivent_core.gameworld import GameWorld
+from kivent_core.managers.resource_managers import texture_manager
+from kivent_core.rendering.vertmesh import VertMesh
+from kivent_core.systems.renderers import RotateRenderer
+from kivent_core.systems.position_systems import PositionSystem2D
+from kivent_core.systems.rotate_systems import RotateSystem2D
+from kivy.properties import StringProperty, NumericProperty
+from functools import partial
+
+
+texture_manager.load_atlas('assets/background_objects.atlas')
+
+
+class TestGame(Widget):
+    def __init__(self, **kwargs):
+        super(TestGame, self).__init__(**kwargs)
+        self.gameworld.init_gameworld(
+            ['cymunk_physics', 'rotate_renderer', 'rotate', 'position',],
+            callback=self.init_game)
+
+    def init_game(self):
+        self.setup_states()
+        self.set_state()
+
+    def destroy_created_entity(self, ent_id, dt):
+        self.gameworld.remove_entity(ent_id)
+        self.app.count -= 1
+
+    def draw_some_stuff(self):
+        size = Window.size
+        w, h = size[0], size[1]
+        delete_time = 2.5
+        create_asteroid = self.create_asteroid
+        destroy_ent = self.destroy_created_entity
+        for x in range(100):
+            pos = (randint(0, w), randint(0, h))
+            ent_id = create_asteroid(pos)
+            Clock.schedule_once(partial(destroy_ent, ent_id), delete_time)
+        self.app.count += 100
+
+    def create_asteroid(self, pos):
+        x_vel = randint(-500, 500)
+        y_vel = randint(-500, 500)
+        angle = radians(randint(-360, 360))
+        angular_velocity = radians(randint(-150, -150))
+        shape_dict = {'inner_radius': 0, 'outer_radius': 20, 
+            'mass': 50, 'offset': (0, 0)}
+        col_shape = {'shape_type': 'circle', 'elasticity': .5, 
+            'collision_type': 1, 'shape_info': shape_dict, 'friction': 1.0}
+        col_shapes = [col_shape]
+        physics_component = {'main_shape': 'circle', 
+            'velocity': (x_vel, y_vel), 
+            'position': pos, 'angle': angle, 
+            'angular_velocity': angular_velocity, 
+            'vel_limit': 250, 
+            'ang_vel_limit': radians(200), 
+            'mass': 50, 'col_shapes': col_shapes}
+        create_component_dict = {'cymunk_physics': physics_component, 
+            'rotate_renderer': {'texture': 'asteroid1', 
+            'size': (45, 45),
+            'render': True}, 
+            'position': pos, 'rotate': 0, }
+        component_order = ['position', 'rotate', 'rotate_renderer', 
+            'cymunk_physics',]
+        return self.gameworld.init_entity(
+            create_component_dict, component_order)
+
+    def update(self, dt):
+        self.gameworld.update(dt)
+
+    def setup_states(self):
+        self.gameworld.add_state(state_name='main', 
+            systems_added=['rotate_renderer'],
+            systems_removed=[], systems_paused=[],
+            systems_unpaused=['rotate_renderer'],
+            screenmanager_screen='main')
+
+    def set_state(self):
+        self.gameworld.state = 'main'
+
+
+class DebugPanel(Widget):
+    fps = StringProperty(None)
+
+    def __init__(self, **kwargs):
+        super(DebugPanel, self).__init__(**kwargs)
+        Clock.schedule_once(self.update_fps)
+
+    def update_fps(self,dt):
+        self.fps = str(int(Clock.get_fps()))
+        Clock.schedule_once(self.update_fps, .05)
+
+class YourAppNameApp(App):
+    count = NumericProperty(0)
+
+
+if __name__ == '__main__':
+    YourAppNameApp().run()
+```
+
+```kv
+#:kivy 1.8.0
+
+TestGame:
+
+<TestGame>:
+    gameworld: gameworld
+    app: app
     GameWorld:
         id: gameworld
         gamescreenmanager: gamescreenmanager
-        PositionSystem:
+        size_of_gameworld: 100*1024
+        zones: {'general': 20000}
+        PositionSystem2D:
             system_id: 'position'
             gameworld: gameworld
-        RotateSystem:
+            zones: ['general']
+        RotateSystem2D:
             system_id: 'rotate'
             gameworld: gameworld
-        BoundarySystem:
-            system_id: 'boundary'
+            zones: ['general']
+        RotateRenderer:
             gameworld: gameworld
+            zones: ['general']
+            shader_source: 'assets/glsl/positionrotateshader.glsl'
+        CymunkPhysics:
+            gameworld: root.gameworld
+            zones: ['general']
+    GameScreenManager:
+        id: gamescreenmanager
+        size: root.size
+        pos: root.pos
+        gameworld: gameworld
+
+<GameScreenManager>:
+    MainScreen:
+        id: main_screen
+
+<MainScreen@GameScreen>:
+    name: 'main'
+    FloatLayout:
+        Button:
+            text: 'Draw Some Stuff'
+            size_hint: (.2, .1)
+            pos_hint: {'x': .025, 'y': .025}
+            on_release: app.root.draw_some_stuff()
+        DebugPanel:
+            size_hint: (.2, .1)
+            pos_hint: {'x': .225, 'y': .025}
+        Label:
+            text: str(app.count)
+            size_hint: (.2, .1)
+            font_size: 24
+            pos_hint: {'x': .425, 'y': .025}
+
+<DebugPanel>:
+    Label:
+        pos: root.pos
+        size: root.size
+        font_size: root.size[1]*.5
+        halign: 'center'
+        valign: 'middle'
+        color: (1,1,1,1)
+        text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
 ```
-Now if we startup our game, we will see all the asteroids quickly and unnaturally being shoved to each side.  
-![Image of asteroids problem](http://www.kivent.org/images/result1.png)
-
-This is because by default in cymunk objects are set to collide. This means that the physics system is trying to 'solve' the collision. We do not want this, in order to stop the objects from colliding we must set the begin_collision callback to return False between the asteroids and the boundary. We need to add a custom collision callback to handle this.
-
-Let's add a callback to the BoundarySystem:
-```python
-class BoundarySystem(GameSystem):
-
-    def begin_collide_with_boundary(self, space, arbiter):
-        ent1_id = arbiter.shapes[0].body.data
-        ent2_id = arbiter.shapes[1].body.data
-        return False
-```
-
-All callbacks for the physics engine receive the args 'space', 'arbiter'. The space is the Cymunk Space object. Of more interest is the arbiter, this is a object that includes data about a collision. In Chipmunk2d, collisions occur between 'shapes' instead of bodies. So first we must access the shapes that happened in our collision, and then the body the shapes are attached to. The data attribute of the Cymunk Body has been bound to your entity_id by the CymunkPhysics GameSystem. For now, we just need to return False so that the asteroids go back to drifting as normal. 
-
-Finally, we need to add another step to our initialization process. We must tell our physics system about the begin_collide_with_boundary callback, and which collision pairs to call it on. 
-
-```python
-     def init_game(self, dt):
-        self.setup_map()
-        self.setup_states()
-        self.set_state()
-        self.setup_boundary()
-        self.setup_collision_callbacks()
-        self.draw_some_stuff()
-        Clock.schedule_interval(self.update, 0)
-
-    def setup_collision_callbacks(self):
-        systems = self.gameworld.systems
-        physics_system = systems['physics']
-        boundary_system = systems['boundary']
-        physics_system.add_collision_handler(
-            1, 2, begin_func=boundary_system.begin_collide_with_boundary)
-```
-
-Finally, we want to add another callback to this same pair, except on the separate event. 
-
-Coming Soon: Working Out Some Bugs
