@@ -152,6 +152,8 @@ Modify the draw_some_stuff function to call this function using the entity_id re
 We use partial to create a function that has the entity_id as an arg and will receive the appropriate dt term from the Kivy Clock.
 
 ##Full Code
+Make sure to update the state for your application to use the new GameSystem.
+
 ```python
 from kivy.app import App
 print('imported kivy')
@@ -263,7 +265,7 @@ if __name__ == '__main__':
 ```
 
 ```kv
-#:kivy 1.8.0
+#:kivy 1.9.0
 
 TestGame:
 
