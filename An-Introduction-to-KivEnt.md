@@ -26,9 +26,10 @@ GameSystems perform all the logic in your game, they operate on the data held in
 
 
 
-**Get Started with KivEnt: [Getting Started 1: Setting Up an App](https://github.com/Kovak/KivEnt/wiki/Getting-Started-1:-Setting-Up-an-App)**
-**Get Started with KivEnt: [Getting Started 2: Creating A GameSystem](https://github.com/Kovak/KivEnt/wiki/Getting-Started-2:-Creating-A-GameSystem)**
-**Get Started with KivEnt: [Getting Started 3: Adding the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-3:-Adding-the-Physics-System)**
+**Get Started with KivEnt: 
+* [Getting Started 1: Setting Up an App](https://github.com/Kovak/KivEnt/wiki/Getting-Started-1:-Setting-Up-an-App)**
+* [Getting Started 2: Creating A GameSystem](https://github.com/Kovak/KivEnt/wiki/Getting-Started-2:-Creating-A-GameSystem)
+* [Getting Started 3: Adding the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-3:-Adding-the-Physics-System)
 
 
 
