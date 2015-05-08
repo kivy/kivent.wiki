@@ -800,3 +800,5 @@ __init__.py
 ```python
 import velocity
 ```
+
+[Continue to Getting Started 3: Adding the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-3:-Adding-the-Physics-System)
