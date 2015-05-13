@@ -1,5 +1,8 @@
 #The CymunkTouchSystem
-This GameSystem provides input handling to convert touch or mouse movement into a dragging effect on physics objects. It does this by creating a rogue physics body (unattached to the cymunk.Space) and constrains it to the touched entity with a cymunk.PivotJoint. In this tutorial, we will begin with the code from[Getting Started 3](https://github.com/Kovak/KivEnt/wiki/Getting-Started-3:-Adding-the-Physics-System).
+This GameSystem provides input handling to convert touch or mouse movement into a dragging effect on physics objects. It does this by creating a rogue physics body (unattached to the cymunk.Space) and constrains it to the touched entity with a cymunk.PivotJoint. In this tutorial, we will begin with the code from [Getting Started 3](https://github.com/Kovak/KivEnt/wiki/Getting-Started-3:-Adding-the-Physics-System).
+
+The content of this tutorial covers the directories:
+* examples/5_interacting_with_physics
 
 ##Setting Up the CymunkTouchSystem
 In example/4 our kv file looks like:
