@@ -5,6 +5,8 @@ In this tutorial we will add physics objects to our example application from [Ge
 The content of this tutorial covers the directories:
 * examples/4_adding_physics_objects
 
+Prerequisites: You will need to have compiled kivent_core, kivent_cymunk, and cymunk, in addition to having kivy and all its requirements installed.
+
 ##Setting Up The Dependent Systems
 Currently we have a renderer that is only good for position data. Our physics objects will rotate so we need to use a renderer with a different vertex shader, and an appropriate shader. We will add 3 GameSystems: RotateSystem2D, CymunkPhysics, and RotateRenderer (replacing the old renderer). Note that the new renderer uses the 'positionrotateshader.glsl' instead of 'positionshader.glsl' we used in the last few examples.
 
