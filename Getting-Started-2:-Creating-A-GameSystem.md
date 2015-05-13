@@ -5,6 +5,8 @@ In this tutorial we will learn to create a simple Python GameSystem to handle a 
 The content of this tutorial covers the directories:
 * examples/3_creating_a_gamesystem
 
+Prerequisites: You will need to have compiled kivent_core, in addition to having kivy and all its requirements installed.
+
 ##Python GameSystem
 
 Creating a Python GameSystem is the fastest and simplest way to use KivEnt. These components are python objects and so we can enjoy all the regular duck typing of Python. To get started, we import GameSystem and override its update function to perform our own logic. For each component in the GameSystem:
