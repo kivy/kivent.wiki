@@ -4,6 +4,8 @@ This GameSystem provides input handling to convert touch or mouse movement into 
 The content of this tutorial covers the directories:
 * examples/5_interacting_with_physics
 
+Prerequisites: You will need to have compiled kivent_core, kivent_cymunk, and cymunk, in addition to having kivy and all its requirements installed.
+
 ##Setting Up the CymunkTouchSystem
 In example/4 our kv file looks like:
 
