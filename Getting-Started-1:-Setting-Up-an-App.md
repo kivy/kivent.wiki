@@ -1,7 +1,8 @@
 # Setting Up Your Application
 
-This tutorial will teach you the basics of setting up a KivEnt game app. By the end you will render one stationary sprite to the screen. The content of this tutorial will cover the directories: 
+This tutorial will teach you the basics of setting up a KivEnt game app. By the end you will render one stationary sprite to the screen. 
 
+The content of this tutorial will cover the directories: 
 * examples/0_empty_kivy_app
 * examples/1_empty_kivent_app
 * examples/2_basic_app
