@@ -1,6 +1,8 @@
 #Creating A GameSystem
 
-In this tutorial we will learn to create a simple Python GameSystem to handle a velocity update for our entities. We are going to start with the app we created in [Getting Started 1](https://github.com/Kovak/KivEnt/wiki/Getting-Started-1:-Setting-Up-an-App). This tutorial will cover both the python and cython examples found in:
+In this tutorial we will learn to create a simple Python GameSystem to handle a velocity update for our entities. We are going to start with the app we created in [Getting Started 1](https://github.com/Kovak/KivEnt/wiki/Getting-Started-1:-Setting-Up-an-App). 
+
+The content of this tutorial covers the directories:
 * examples/3_creating_a_gamesystem
 
 ##Python GameSystem
