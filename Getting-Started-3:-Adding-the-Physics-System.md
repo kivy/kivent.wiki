@@ -334,3 +334,5 @@ TestGame:
         color: (1,1,1,1)
         text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
 ```
+
+[Continue to Getting Started 4: Interacting with the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-4:-Interacting-with-the-Physics-System)
