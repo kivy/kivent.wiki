@@ -274,4 +274,4 @@ TestGame:
         valign: 'middle'
         color: (1,1,1,1)
         text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
-'''
+```
