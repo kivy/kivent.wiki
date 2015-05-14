@@ -82,6 +82,8 @@ Secondly, let's adjust the draw_some_stuff function to now draw within the bound
 
 We must take the negative of the camera_pos as it moves with the inverse of the viewing field (so that entity pos + camera_pos = pos of entity in screen space). Finally, we add the position of the camera to the size of the GameView to get the right and top of the camera's area.
 
+The GameView has other properties to allow it to follow a specific entity, scale in and out, and more related functionality: [see the documentation](http://kivent.org/docs/gamesystems.html#controlling-the-viewing-area) for details.
+
 ##Full Code
 
 main.py
