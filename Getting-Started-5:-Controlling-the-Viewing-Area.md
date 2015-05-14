@@ -2,6 +2,14 @@
 
 The GameView is a GameSystem that does not hold its own entities but operates on other systems. GameView has properties for controlling the viewing area, and every GameSystem have a gameview StringProperty. When the system_id of a GameView is set for a GameSystem.gameview, that GameSystem will be added to the GameView widget instead of directly to the GameWorld. This allows you to control the viewing area of some parts of your game but not others, and also handle transforming the touch input. 
 
+In this tutorial, we will begin with the code from [Getting Started 4](https://github.com/Kovak/KivEnt/wiki/Getting-Started-4:-Interacting-with-the-Physics-System).
+
+The content of this tutorial covers the directories:
+
+    examples/6_controlling_the_viewing_area
+
+Prerequisites: You will need to have compiled kivent_core, kivent_cymunk, and cymunk, in addition to having kivy and all its requirements installed.
+
 ##Adding a GameView
 
 Into our GameWorld definition in kv we will add the GameView, let's call it 'camera1':
