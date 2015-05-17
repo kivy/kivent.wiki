@@ -80,3 +80,125 @@ vertex_format_8f = [
 ```
 
 We need to b' the strings for Py2/3 compatibility as these should be bytestrings, not unicode since we will be sending them to GL. The format is (name, count, type, offset in struct). So for instance to represent r, g, b, a data we add a 4 float array.
+
+##Modifying the Shader
+
+This section will assume basic knowledge of the structure of a glsl shader. If you do not know about them [read here](https://github.com/kivy/kivy/wiki/Advanced-Graphics:-In-Progress).
+
+The default shader for KivEnt looks like this:
+```glsl
+---VERTEX SHADER---
+#ifdef GL_ES
+    precision highp float;
+#endif
+
+/* Outputs to the fragment shader */
+varying vec4 frag_color;
+varying vec2 tex_coord0;
+
+/* vertex attributes */
+attribute vec2     pos;
+attribute vec2     uvs;
+
+/* uniform variables */
+uniform mat4       modelview_mat;
+uniform mat4       projection_mat;
+uniform vec4       color;
+uniform float      opacity;
+
+void main (void) {
+  frag_color = color * vec4(1.0, 1., 1.0, opacity);
+  tex_coord0 = uvs;
+  vec4 new_pos = vec4(pos.xy, 0.0, 1.0);
+  gl_Position = projection_mat * modelview_mat * new_pos;
+
+}
+
+
+---FRAGMENT SHADER---
+#ifdef GL_ES
+    precision highp float;
+#endif
+
+/* Outputs from the vertex shader */
+varying vec4 frag_color;
+varying vec2 tex_coord0;
+
+/* uniform texture samplers */
+uniform sampler2D texture0;
+
+void main (void){
+
+    gl_FragColor = frag_color * texture2D(texture0, tex_coord0);
+}
+```
+We are only going to modify the vertex shader today, the fragment shader will stay the same.
+
+First, let's introduce the new vColor attribute:
+
+```glsl
+/* vertex attributes */
+attribute vec2     pos;
+attribute vec2     uvs;
+attribute vec4     vColor;
+```
+Now, we modify the main so that frag_color takes into account our vColor:
+
+void main (void) {
+  frag_color = vColor * color * vec4(1.0, 1., 1.0, opacity);
+  tex_coord0 = uvs;
+  vec4 new_pos = vec4(pos.xy, 0.0, 1.0);
+  gl_Position = projection_mat * modelview_mat * new_pos;
+
+}
+
+New shader:
+
+```glsl
+---VERTEX SHADER---
+#ifdef GL_ES
+    precision highp float;
+#endif
+
+/* Outputs to the fragment shader */
+varying vec4 frag_color;
+varying vec2 tex_coord0;
+
+/* vertex attributes */
+attribute vec2     pos;
+attribute vec2     uvs;
+attribute vec4     vColor;
+
+/* uniform variables */
+uniform mat4       modelview_mat;
+uniform mat4       projection_mat;
+uniform vec4       color;
+uniform float      opacity;
+
+void main (void) {
+  frag_color = vColor * color * vec4(1.0, 1., 1.0, opacity);
+  tex_coord0 = uvs;
+  vec4 new_pos = vec4(pos.xy, 0.0, 1.0);
+  gl_Position = projection_mat * modelview_mat * new_pos;
+
+}
+
+
+---FRAGMENT SHADER---
+#ifdef GL_ES
+    precision highp float;
+#endif
+
+/* Outputs from the vertex shader */
+varying vec4 frag_color;
+varying vec2 tex_coord0;
+
+/* uniform texture samplers */
+uniform sampler2D texture0;
+
+void main (void){
+
+    gl_FragColor = frag_color * texture2D(texture0, tex_coord0);
+}
+```
+
