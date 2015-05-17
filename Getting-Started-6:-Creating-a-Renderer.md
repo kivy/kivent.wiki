@@ -27,3 +27,50 @@ for col, rect in self.instructions:
 ```
 
 However, when we are batching all our drawing into one call we can no longer do the Color as a separate instruction. Each Color instruction would apply to the entire batch, not just one entity inside of it. The alternative is to move this data into the vertex and upload it with the rest of our vertex data. 
+
+##Modifying the Vertex Format
+
+The default vertex format in KivEnt looks like this (all vertex formats can be found in kivent_core.rendering.vertex_formats.pxd:
+
+```cython
+ctypedef struct VertexFormat4F:
+    GLfloat[2] pos
+    GLfloat[2] uvs
+```
+Right now we receive the coordinate of the vertex, and the uv coordinate of the texture. We need to introduce a GLfloat[4] to store our colors. We should not call it 'color' because there is an existing Kivy uniform named this we expect most shaders to have.
+
+So our new format:
+```cython
+ctypedef struct VertexFormat8F:
+    GLfloat[2] pos
+    GLfloat[2] uvs
+    GLfloat[4] vColor
+```
+
+Now, in the vertex_formats.pyx we need to write a little code to allow us to interpret our vertex format from python. This is similar to how Kivy declares a vertex format, but contains an extra member in the (name, count, type) tuple that describes the starting position in bytes of the attribute (in C what would be the result of offsetof macro). We do not have access to the offsetof macro in cython, but we do have a slightly hack alternative. It looks like this:
+
+```cython
+cdef VertexFormat4F* tmp1 = <VertexFormat4F*>NULL
+pos_offset = <Py_ssize_t> (<Py_intptr_t>(tmp1.pos) - <Py_intptr_t>(tmp1))
+uvs_offset = <Py_ssize_t> (<Py_intptr_t>(tmp1.uvs) - <Py_intptr_t>(tmp1))
+
+vertex_format_4f = [
+    (b'pos', 2, b'float', pos_offset), 
+    (b'uvs', 2, b'float', uvs_offset),
+    ]
+```
+
+Let's make one for our new vertex format:
+
+```cython
+cdef VertexFormat8F* tmp3 = <VertexFormat8F*>NULL
+pos_offset = <Py_ssize_t> (<Py_intptr_t>(tmp3.pos) - <Py_intptr_t>(tmp3))
+uvs_offset = <Py_ssize_t> (<Py_intptr_t>(tmp3.uvs) - <Py_intptr_t>(tmp3))
+color_offset = <Py_ssize_t> (<Py_intptr_t>(tmp3.vColor) - <Py_intptr_t>(tmp3))
+
+vertex_format_8f = [
+    (b'pos', 2, b'float', pos_offset), 
+    (b'uvs', 2, b'float', uvs_offset),
+    (b'vColor', 4, b'float', color_offset),
+    ]
+```
