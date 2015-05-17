@@ -11,6 +11,7 @@ Prerequisites: You will need to have compiled kivent_core, in addition to having
 
 ## An Empty Application
 Let's start with an empty kivy application, plus we will import kivent:
+
 main.py
 ```python
 import kivy
