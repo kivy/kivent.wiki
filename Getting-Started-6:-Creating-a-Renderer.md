@@ -201,4 +201,112 @@ void main (void){
     gl_FragColor = frag_color * texture2D(texture0, tex_coord0);
 }
 ```
+##Subclassing the Renderer
 
+The basic Renderer's update looks like this, I have added comments to explain the algorithm:
+
+```cython
+    def update(self, dt):
+        cdef IndexedBatch batch
+        cdef list batches
+        cdef unsigned int batch_key
+        cdef unsigned int index_offset, vert_offset
+        cdef RenderStruct* render_comp
+        cdef PositionStruct2D* pos_comp
+        cdef VertexFormat4F* frame_data
+        cdef GLushort* frame_indices
+        cdef VertMesh vert_mesh
+        cdef float* mesh_data
+        cdef VertexFormat4F* vertex
+        cdef unsigned short* mesh_indices
+        cdef unsigned int used, i, real_index, component_count
+
+        cdef ComponentPointerAggregator entity_components
+        cdef int attribute_count = self.attribute_count
+        cdef BatchManager batch_manager = self.batch_manager
+        cdef dict batch_groups = batch_manager.batch_groups
+        cdef list meshes = model_manager.meshes
+        cdef CMesh mesh_instruction
+        cdef MemoryBlock components_block
+        cdef void** component_data
+        ##Go through every batch_key, each batch_key represents 
+        ##the rendering for a single texture file.
+        for batch_key in batch_groups:
+            batches = batch_groups[batch_key]
+            #Go through each batch in the batch_group
+            for batch in batches:
+                #Retrieve the ComponentPointerAggregator for this batch.
+                entity_components = batch.entity_components
+                #Retrieve the memory for this block
+                components_block = entity_components.memory_block
+                #Find out how many entities we used
+                used = components_block.used_count
+                #Find out how many components per entity.
+                component_count = entity_components.count
+                #Cast the data to its type in this case void** (an array of void*)
+                component_data = <void**>components_block.data
+                #Get the appropriate buffer to fill with vertex data
+                frame_data = <VertexFormat4F*>batch.get_vbo_frame_to_draw()
+                #Get the appropriate buffer to fill with indices data
+                frame_indices = <GLushort*>batch.get_indices_frame_to_draw()
+                #Keep track of the number of indices we have drawn this frame.
+                index_offset = 0
+                #Now for each entry in the entity components (0 to used)
+                for i in range(used):
+                    #Calculate the actual index, there are i sets of component_count
+                    #pointers representing the components for each entity
+                    real_index = i * component_count
+                    #Check that the pointer is not NULL (would mean this component
+                    #is inactive.
+                    if component_data[real_index] == NULL:
+                        continue
+                    #Get the pointer to our system component and cast it to 
+                    #its actual type. Each component will be at the index 
+                    #of its sytem_id in the system_names ListProperty.
+                    render_comp = <RenderStruct*>component_data[real_index+0]
+                    #Get the offset of this entity in the vertex buffer.
+                    vert_offset = render_comp.vert_index
+                    #Get the actual model
+                    vert_mesh = meshes[render_comp.vert_index_key]
+                    #The number of vertices in the model
+                    vertex_count = vert_mesh._vert_count
+                    #The number of indices
+                    index_count = vert_mesh._index_count
+                    #Check if we should actual render:
+                    if render_comp.render:
+                        #Get the position component.
+                        pos_comp = <PositionStruct2D*>component_data[
+                            real_index+1]
+                        #Get the data for the meshes vertices
+                        mesh_data = vert_mesh._data
+                        #and indices
+                        mesh_indices = vert_mesh._indices
+                        #Starting at index_offset, write the index at
+                        #position i into index_offset + i of frame
+                        #indices
+                        for i in range(index_count):
+                            frame_indices[i+index_offset] = (
+                                mesh_indices[i] + vert_offset)
+                        #For each vertex in the model
+                        for n in range(vertex_count):
+                            #Get its position in the frame data
+                            vertex = &frame_data[n + vert_offset]
+                            #update the position attribute with the
+                            #position of the entity and the position
+                            #of that vertex in the model.
+                            vertex.pos[0] = pos_comp.x + mesh_data[
+                                n*attribute_count]
+                            vertex.pos[1] = pos_comp.y + mesh_data[
+                                n*attribute_count+1]
+                            #Grab the uvs for the vertex from the mesh
+                            vertex.uvs[0] = mesh_data[n*attribute_count+2]
+                            vertex.uvs[1] = mesh_data[n*attribute_count+3]
+                        #Increment the index_offset by the number of indices
+                        #used for this component.
+                        index_offset += index_count
+                #Tell the batch how many indices to draw next frame.
+                batch.set_index_count_for_frame(index_offset)
+                ##Get the actual canvas instruction and flag it for update.
+                mesh_instruction = batch.mesh_instruction
+                mesh_instruction.flag_update()
+```
