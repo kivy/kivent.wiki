@@ -50,6 +50,10 @@ ctypedef struct VertexFormat8F:
 Now, in the vertex_formats.pyx we need to write a little code to allow us to interpret our vertex format from python. This is similar to how Kivy declares a vertex format, but contains an extra member in the (name, count, type) tuple that describes the starting position in bytes of the attribute (in C what would be the result of offsetof macro). We do not have access to the offsetof macro in cython, but we do have a slightly hack alternative. It looks like this:
 
 ```cython
+from cython cimport Py_ssize_t
+cdef extern from "Python.h":
+    ctypedef int Py_intptr_t
+
 cdef VertexFormat4F* tmp1 = <VertexFormat4F*>NULL
 pos_offset = <Py_ssize_t> (<Py_intptr_t>(tmp1.pos) - <Py_intptr_t>(tmp1))
 uvs_offset = <Py_ssize_t> (<Py_intptr_t>(tmp1.uvs) - <Py_intptr_t>(tmp1))
@@ -74,3 +78,5 @@ vertex_format_8f = [
     (b'vColor', 4, b'float', color_offset),
     ]
 ```
+
+We need to b' the strings for Py2/3 compatibility as these should be bytestrings, not unicode since we will be sending them to GL. The format is (name, count, type, offset in struct). So for instance to represent r, g, b, a data we add a 4 float array.
