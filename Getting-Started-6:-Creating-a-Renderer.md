@@ -143,7 +143,7 @@ attribute vec2     uvs;
 attribute vec4     vColor;
 ```
 Now, we modify the main so that frag_color takes into account our vColor:
-
+```glsl
 void main (void) {
   frag_color = vColor * color * vec4(1.0, 1., 1.0, opacity);
   tex_coord0 = uvs;
@@ -151,7 +151,7 @@ void main (void) {
   gl_Position = projection_mat * modelview_mat * new_pos;
 
 }
-
+```
 New shader:
 
 ```glsl
