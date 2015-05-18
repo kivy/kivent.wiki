@@ -491,6 +491,33 @@ class FadingSystem(GameSystem):
                         (current_time - fade_out_start) / fade_out_time)
 ```
 
+##Creating a Bunch of Varied Stars
+We have 6 graphics found in examples/7_star_fade/assets, however we are going to load in far more than 6 models using the various textures at different sizes:
+```python
+#load the atlas
+texture_manager.load_atlas('assets/stars.atlas')
+#texkeys to choose from
+keys = ['star1', 'star2', 'star3', 'star_circle', 'star_square']
+#where we will store the names of models created
+model_keys = []
+mk_a = model_keys.append
+#This function takes arguments attributes per vertex, width, height,
+#texture key, name of the model
+load_textured_rectangle = model_manager.load_textured_rectangle
+for x in range(250):
+    #generate a unique str name for the model
+    model_key = 'star_m_' + str(x)
+    #choose a texkey
+    tex_key = choice(keys)
+    #we will use the same height and width as our tex is square
+    wh = randrange(1., 7.)
+    #invoke function
+    load_textured_rectangle(4, wh, wh, choice(keys), model_key)
+    #add the texkey and modelkey to our model_keys list for later
+    mk_a((model_key, tex_key))
+```
+
+
 ##Using the FadingSystem
 
 Let's modify the TestGame class to support our new FadingSystem. Change the init to include it:
