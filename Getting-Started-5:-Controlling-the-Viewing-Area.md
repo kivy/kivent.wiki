@@ -285,3 +285,5 @@ TestGame:
         color: (1,1,1,1)
         text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
 ```
+
+[Continue to Getting Started 6: Creating a Renderer](https://github.com/Kovak/KivEnt/wiki/Getting-Started-6:-Creating-a-Renderer)
