@@ -423,3 +423,68 @@ Finally, we need to modify the update function:
 ```
 
 This ColorRenderer has been included in kivent_core so you ought to be able to import it from systems.renderers.
+
+##Fading the Entities In and Out
+
+The only part left is to build a GameSystem that lerps the alpha value of the ColorComponent from 0.0 to 1.0 to fade in and back from 1.0 to 0.0 to fade out.
+
+[Lerp](http://en.wikipedia.org/wiki/Linear_interpolation) is a linear interpolation that smoothly moves from one value to another across a given period of time. Our implementation will look like, where t is given in the interval: [0, 1.0]:
+
+```python
+def lerp(v0, v1, t):
+    return (1-t)*v0 + t * v1
+```
+
+Our new GameSystem is going to have 3 attributes:
+* time: The total amount of time for fade in + fade out
+* current_time: The amount of time that has been used, we will start at 0.
+* fade_out_start: The time when the fade out will begin.
+
+In addition, when one entity is done fading out, we will remove it and create a new entity.
+
+Here is our FadingSystem:
+
+```python
+class FadingSystem(GameSystem):
+    #We create an ObjectProperty so we can bind the create_entity
+    #Function we want to use when the old object dies.
+    make_entity = ObjectProperty(None)
+    
+    def update(self, dt):
+        #Get the entities
+        entities = self.gameworld.entities
+        #Check each component
+        for component in self.components:
+            if component is not None:
+                #Look up entity_id for component if its not None
+                entity_id = component.entity_id
+                #Get the entity
+                entity = entities[entity_id]
+                #Get the color comp
+                color_comp = entity.color
+                #add frame time to the current_time.
+                component.current_time += dt
+                current_time = component.current_time
+                fade_out_start = component.fade_out_start
+                time = component.time
+                #calculate length of fade_out
+                fade_out_time = time - fade_out_start
+                #If we are past lifetime, remove and make a new 
+                #entity.
+                if current_time >= time:
+                    self.gameworld.remove_entity(entity_id)
+                    self.make_entity()
+                #If we are still before fade out should begin, lerp from 0. to 1.
+                if current_time < fade_out_start:
+                    color_comp.a = lerp(0., 1., current_time / fade_out_start)
+                else:
+                #Otherwise lerp from 1.0 to 0.
+                    color_comp.a = lerp(1., 0., 
+                        (current_time - fade_out_start) / fade_out_time)
+
+```
+
+
+
+
+
