@@ -6,6 +6,7 @@ KivEnt is a Game Engine designed for the Kivy Framework
 * [Getting Started 3: Adding the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-3:-Adding-the-Physics-System)
 * [Getting Started 4: Interacting with the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-4:-Interacting-with-the-Physics-System)
 * [Getting Started 5: Controlling the Viewing Area](https://github.com/Kovak/KivEnt/wiki/Getting-Started-5:-Controlling-the-Viewing-Area)
+* [Getting Started 6: Creating a Renderer](https://github.com/Kovak/KivEnt/wiki/Getting-Started-6:-Creating-a-Renderer)
 
 ##Documentation
 [Visit the docs](http://kivent.org/docs/index.html)
