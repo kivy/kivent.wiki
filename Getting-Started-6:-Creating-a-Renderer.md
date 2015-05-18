@@ -324,7 +324,7 @@ cdef class ColorRenderer(Renderer):
     system_id = StringProperty('color_renderer')
     #Tell it how big our VertexFormat struct is in bytes.
     vertex_format_size = NumericProperty(sizeof(VertexFormat8F))
-'''
+```
 
 Next we need to modify the initialization to take into account our new type (the VertexFormat8F struct) and the associated vertex_format_8f python readable spec for the format. 
 
