@@ -6,6 +6,14 @@ If you have any cool ideas you want to try out for a new effect you will most li
 
 A user in #kivy wanted to animate between several starfields, I suggested that he just dynamically create the scene and he was a bit sceptical of Kivy being capable of handling enough objects to create a convincing star field. So let's do it.
 
+In this tutorial, we will begin with the code from [Getting Started 1](https://github.com/Kovak/KivEnt/wiki/Getting-Started-1:-Setting-Up-an-App).
+
+The content of this tutorial covers the directories:
+
+    examples/7_star_fade
+
+Prerequisites: You will need to have compiled kivent_core in addition to having kivy and all its requirements installed.
+
 ##Considerations
 
 With Kivy's canvas instructions directly we would do something like:
