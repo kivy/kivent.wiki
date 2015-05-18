@@ -481,9 +481,298 @@ class FadingSystem(GameSystem):
                 #Otherwise lerp from 1.0 to 0.
                     color_comp.a = lerp(1., 0., 
                         (current_time - fade_out_start) / fade_out_time)
-
 ```
 
+##Using the FadingSystem
+
+Let's modify the TestGame class to support our new FadingSystem. Change the init to include it:
+
+```python
+    def __init__(self, **kwargs):
+        super(TestGame, self).__init__(**kwargs)
+        self.gameworld.init_gameworld(
+            ['color', 'position', 'renderer', 'fade'],
+            callback=self.init_game)
+```
+
+We are going to split entity creation out into a function that does it one at a time so that we can call it when an entity dies (bind it to the make_entity property of FadingSystem).
+
+```python
+def draw_some_stuff(self):
+        init_entity = self.gameworld.init_entity
+        for x in range(5000):
+            self.draw_a_star()
+
+    def draw_a_star(self):
+        model_to_use = choice(model_keys)
+        pos = randint(0, Window.width), randint(0, Window.height)
+        fade_in = randrange(10., 15.)
+        fade_out = randrange(10., 15.)
+        create_dict = {
+            'position': pos,
+            'color': (1., 1., 1., 0.),
+            'renderer': {'texture': model_to_use[1], 
+                'vert_mesh_key': model_to_use[0]},
+            'fade': {'time': fade_in + fade_out,
+                'fade_out_start': fade_in, 
+                'current_time': 0,},
+        }
+        ent = self.gameworld.init_entity(create_dict, ['position', 'color', 
+            'renderer', 'fade'])
+```
+
+Note when making a dynamic python GameSystem we only need to declare the attributes by name in a dict during creation in order to initialize them, unlike the StaticMemGameSystem that must create a struct that hold its data.
+
+Let's also modify the 'main' state to include our new GameSystem as it is updateable. 
+
+```python
+
+    def setup_states(self):
+        self.gameworld.add_state(state_name='main', 
+            systems_added=['renderer'],
+            systems_removed=[], systems_paused=[],
+            systems_unpaused=['renderer', 'fade'],
+            screenmanager_screen='main')
+```
+
+Finally, add FadingSystem to the kv file:
+
+```kv
+    GameWorld:
+        id: gameworld
+        gamescreenmanager: gamescreenmanager
+        size_of_gameworld: 100*1024
+        size_of_entity_block: 128
+        system_count: 4
+        size: root.size
+        pos: root.pos
+        zones: {'general': 10000}
+        PositionSystem2D:
+            system_id: 'position'
+            gameworld: gameworld
+            zones: ['general']
+            size_of_component_block: 128
+        ColorSystem:
+            system_id: 'color'
+            gameworld: gameworld
+            zones: ['general']
+        ColorRenderer:
+            gameworld: gameworld
+            system_id: 'renderer'
+            zones: ['general']
+            frame_count: 3
+            updateable: True
+            system_names: ['renderer', 'position','color']
+            size_of_batches: 256
+            size_of_component_block: 128
+            shader_source: 'assets/glsl/positioncolor.glsl'
+        FadingSystem:
+            gameworld: gameworld
+            system_id: 'fade'
+            updateable: True
+            make_entity: root.draw_a_star
+```
+
+Note that if we change the system_id of ColorRenderer, we must also change the system_names list to use that system_id. Don't forget to bind our create entity function (draw_a_star) to make_entity property of FadingSystem and set updateable to True.
+
+##Full Code
+
+python:
+```python
+from kivy.app import App
+from kivy.uix.widget import Widget
+from kivy.clock import Clock
+from kivy.core.window import Window
+from random import randint, choice, randrange
+import kivent_core
+from kivent_core.gameworld import GameWorld
+from kivent_core.systems.position_systems import PositionSystem2D
+from kivent_core.systems.renderers import Renderer
+from kivent_core.systems.gamesystem import GameSystem
+from kivent_core.managers.resource_managers import (texture_manager, 
+    model_manager)
+from kivy.properties import StringProperty, ObjectProperty
+from kivy.factory import Factory
+
+texture_manager.load_atlas('assets/stars.atlas')
+keys = ['star1', 'star2', 'star3', 'star_circle', 'star_square']
+model_keys = []
+mk_a = model_keys.append
+load_textured_rectangle = model_manager.load_textured_rectangle
+for x in range(250):
+    model_key = 'star_m_' + str(x)
+    tex_key = choice(keys)
+    wh = randrange(1., 7.)
+    load_textured_rectangle(4, wh, wh, choice(keys), model_key)
+    mk_a((model_key, tex_key))
+
+
+def lerp(v0, v1, t):
+    return (1-t)*v0 + t * v1
+
+class FadingSystem(GameSystem):
+    make_entity = ObjectProperty(None)
+    
+    def update(self, dt):
+        entities = self.gameworld.entities
+        for component in self.components:
+            if component is not None:
+                entity_id = component.entity_id
+                entity = entities[entity_id]
+                color_comp = entity.color
+                component.current_time += dt
+                current_time = component.current_time
+                fade_out_start = component.fade_out_start
+                time = component.time
+                fade_out_time = time - fade_out_start
+                if current_time >= time:
+                    self.gameworld.remove_entity(entity_id)
+                    self.make_entity()
+                if current_time < fade_out_start:
+                    color_comp.a = lerp(0., 1., current_time / fade_out_start)
+                else:
+                    color_comp.a = lerp(1., 0., 
+                        (current_time - fade_out_start) / fade_out_time)
+
+
+Factory.register('FadingSystem', cls=FadingSystem)
+
+class TestGame(Widget):
+    def __init__(self, **kwargs):
+        super(TestGame, self).__init__(**kwargs)
+        self.gameworld.init_gameworld(
+            ['color', 'position', 'renderer', 'fade'],
+            callback=self.init_game)
+
+    def init_game(self):
+        self.setup_states()
+        self.set_state()
+        self.draw_some_stuff()
+
+    def draw_some_stuff(self):
+        init_entity = self.gameworld.init_entity
+        for x in range(5000):
+            self.draw_a_star()
+
+    def draw_a_star(self):
+        model_to_use = choice(model_keys)
+        pos = randint(0, Window.width), randint(0, Window.height)
+        fade_in = randrange(10., 15.)
+        fade_out = randrange(10., 15.)
+        create_dict = {
+            'position': pos,
+            'color': (1., 1., 1., 0.),
+            'renderer': {'texture': model_to_use[1], 
+                'vert_mesh_key': model_to_use[0]},
+            'fade': {'time': fade_in + fade_out,
+                'fade_out_start': fade_in, 
+                'current_time': 0,},
+        }
+        ent = self.gameworld.init_entity(create_dict, ['position', 'color', 
+            'renderer', 'fade'])
+
+    def setup_states(self):
+        self.gameworld.add_state(state_name='main', 
+            systems_added=['renderer'],
+            systems_removed=[], systems_paused=[],
+            systems_unpaused=['renderer', 'fade'],
+            screenmanager_screen='main')
+
+    def set_state(self):
+        self.gameworld.state = 'main'
+
+class DebugPanel(Widget):
+    fps = StringProperty(None)
+
+    def __init__(self, **kwargs):
+        super(DebugPanel, self).__init__(**kwargs)
+        Clock.schedule_once(self.update_fps)
+
+    def update_fps(self,dt):
+        self.fps = str(int(Clock.get_fps()))
+        Clock.schedule_once(self.update_fps, .05)
+
+
+class YourAppNameApp(App):
+    def build(self):
+        Window.clearcolor = (0, 0, 0, 1.)
+
+
+if __name__ == '__main__':
+    YourAppNameApp().run()
+```
+
+kv:
+```kv
+#:kivy 1.9.0
+
+TestGame:
+
+<TestGame>:
+    gameworld: gameworld
+    GameWorld:
+        id: gameworld
+        gamescreenmanager: gamescreenmanager
+        size_of_gameworld: 100*1024
+        size_of_entity_block: 128
+        system_count: 4
+        size: root.size
+        pos: root.pos
+        zones: {'general': 10000}
+        PositionSystem2D:
+            system_id: 'position'
+            gameworld: gameworld
+            zones: ['general']
+            size_of_component_block: 128
+        ColorSystem:
+            system_id: 'color'
+            gameworld: gameworld
+            zones: ['general']
+        ColorRenderer:
+            gameworld: gameworld
+            system_id: 'renderer'
+            zones: ['general']
+            frame_count: 3
+            updateable: True
+            system_names: ['renderer', 'position','color']
+            size_of_batches: 256
+            size_of_component_block: 128
+            shader_source: 'assets/glsl/positioncolor.glsl'
+        FadingSystem:
+            gameworld: gameworld
+            system_id: 'fade'
+            updateable: True
+            make_entity: root.draw_a_star
+
+    GameScreenManager:
+        id: gamescreenmanager
+        size: root.size
+        pos: root.pos
+        gameworld: gameworld
+
+<GameScreenManager>:
+    MainScreen:
+        id: main_screen
+
+<MainScreen@GameScreen>:
+    name: 'main'
+    FloatLayout:
+        DebugPanel:
+            size_hint: (.2, .1)
+            pos_hint: {'x': .225, 'y': .025}
+
+
+<DebugPanel>:
+    Label:
+        pos: root.pos
+        size: root.size
+        font_size: root.size[1]*.5
+        halign: 'center'
+        valign: 'middle'
+        color: (1,1,1,1)
+        text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
+
+```
 
 
 
