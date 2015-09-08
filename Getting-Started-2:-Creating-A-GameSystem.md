@@ -284,10 +284,10 @@ Let us see what we can do by cythonizing our new GameSystem and making the compo
 ##Cython GameSystem
 
 A cython file is a bit more complicated because we are going to have to include compilation instructions, a header file, and the actual code. This will result in us introducing more structure to our project:
-* velocity_module/__init__.py  <- we must include an __init__ just like any other submodule
-* velocity_module/velocity.pyx <- the equivalent of our .py file in cython
-* velocity_module/velocity.pxd <- the header file for our new cythonized system
-* setup.py <- the instructions for compiling our new cython module
+* `velocity_module/__init__.py`  <- we must include an `__init__` just like any other submodule
+* `velocity_module/velocity.pyx` <- the equivalent of our `.py` file in cython
+* `velocity_module/velocity.pxd` <- the header file for our new cythonized system
+* `setup.py` <- the instructions for compiling our new cython module
 
 ###The Header (velocity.pxd)
 The file declares what types and classes are exposed by this module for cimporting into other modules. Anything we want to use from other cython modules should be included here. A simple one for our GameSystem will look like:
