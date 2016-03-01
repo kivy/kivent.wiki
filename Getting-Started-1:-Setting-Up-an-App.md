@@ -3,16 +3,16 @@
 This tutorial will teach you the basics of setting up a KivEnt game app. By the end you will render one stationary sprite to the screen. 
 
 The content of this tutorial will cover the directories: 
-* examples/0_empty_kivy_app
-* examples/1_empty_kivent_app
-* examples/2_basic_app
+* [examples/0_empty_kivy_app](https://github.com/kivy/kivent/tree/master/examples/0_empty_kivy_app)
+* [examples/1_empty_kivent_app](https://github.com/kivy/kivent/tree/master/examples/1_empty_kivent_app)
+* [examples/2_basic_app](https://github.com/kivy/kivent/tree/master/examples/2_basic_app)
 
-Prerequisites: You will need to have compiled kivent_core, in addition to having kivy and all its requirements installed.
+Prerequisites: You will need to have compiled `kivent_core`, in addition to having kivy and all its requirements installed.
 
 ## An Empty Application
 Let's start with an empty kivy application, plus we will import kivent:
 
-main.py
+Here is `main.py`:
 ```python
 import kivy
 from kivy.app import App
@@ -30,7 +30,7 @@ if __name__ == '__main__':
     YourAppNameApp().run()
 ```
 
-and then your corresponding yourappname.kv:
+and then the corresponding `yourappname.kv`:
 ```kv
 #:kivy 1.9.0
 
@@ -41,7 +41,7 @@ TestGame:
 
 ## Adding the GameWorld
 
-We will introduce 2 widgets, a GameWorld which will manage your game data, and a GameScreenManager which will allow us to sync our Kivy UI to the state of the GameWorld. Screens added to the GameScreenManager will work with GameWorld's state management. 
+We will introduce 2 widgets, a `GameWorld` which will manage your game data, and a `GameScreenManager` which will allow us to sync our Kivy UI to the state of the GameWorld. Screens added to the GameScreenManager will work with GameWorld's state management. 
 
 ```kv
 <TestGame>:
@@ -62,9 +62,9 @@ We will introduce 2 widgets, a GameWorld which will manage your game data, and a
         	name: 'main'
 ```
 
-We must configure a few options on the GameWorld. **size_of_gameworld** is the number of Kibibytes that will be allocated to hold static component data (the non-python components that have been cythonized extensively). **size_of_entity_block** is the size of the individual blocks (in kibibytes) of the memory pools for the GameWorld's entity memory. **system_count** is the maximum number of GameSystem with components. The size of the entities memory will be sum of the count for all zones * system_count + 1. The **zones** dict specifies which regions to reserve in memory and how large to make the regions. This allows you to organize your efficiencies by processing pattern so that our GameSystem can process a more contiguous arrangement of data. To learn more [read here](http://kivent.org/docs/memory_handlers.html).
+We must configure a few options on the GameWorld. `size_of_gameworld` is the number of Kibibytes that will be allocated to hold static component data (the non-python components that have been cythonized extensively). `size_of_entity_block` is the size of the individual blocks (in kibibytes) of the memory pools for the GameWorld's entity memory. `system_count` is the maximum number of GameSystem with components. The size of the entities memory will be sum of the count for all zones * system_count + 1. The `zones` dict specifies which regions to reserve in memory and how large to make the regions. This allows you to organize your efficiencies by processing pattern so that our GameSystem can process a more contiguous arrangement of data. To learn more, read the [memory handler documentation](http://kivent.org/docs/memory_handlers.html).
 
-When creating a GameWorld we need to call init_gameworld before using it to finalize memory allocation and avoid kv creation races with our GameWorld widget tree. The first argument in this function is a list of the system_id for GameSystem we need to ensure have initialized before commencing the init_gameworld function. The callback kwarg allows you to set a function to be called after the initialization has finished.
+When creating a GameWorld we need to call `init_gameworld` before using it to finalize memory allocation and avoid kv creation races with our GameWorld widget tree. The first argument in this function is a list of the `system_id` for GameSystem we need to ensure have initialized before commencing the `init_gameworld` function. The callback kwarg allows you to set a function to be called after the initialization has finished.
 
 ```python
 import kivy
@@ -99,21 +99,24 @@ if __name__ == '__main__':
     YourAppNameApp().run()
 ```
 
-Setting up the gameworld state. The **add_state** function allows us to define states which will control which GameSystem have been added or removed from the widget tree, and are paused or unpaused, controlling the flow of your update loop. In addition you can specify the screen in the GameScreenManager to associate with this state. We must then set our GameWorld to one of the states we create to start the flow of our game.
+### Setting up the gameworld state. 
+
+The `add_state` function allows us to define states which will control which GameSystem have been added or removed from the widget tree, and are paused or unpaused, controlling the flow of your update loop. In addition you can specify the screen in the GameScreenManager to associate with this state. We must then set our GameWorld to one of the states we create to start the flow of our game.
 
 On starting up your application you should receive a black screen (as we haven't added anything yet) and see some log output that looks like: 
 
+```
 [INFO   ] [KivEnt      ] We will need 384 KiB for game, we have 102400 KiB
+```
 
 This is the total space we have reserved for our game, and the amount that we are actually using between all initialized GameSystems and the entity array itself. While not a count of the total memory your app will consume, as any python logic and the interpreter itself will take up a significant amount of memory as well, but it will help you reason about the size of the data your game logic is introducing and processing. This will ensure we do a minimum amount of memory allocation as a result of the game logic we will be introducing. Here we see only the amount of memory that will be required to hold 10,000 entities with 8 components each in the entities array.
 
 ## Adding GameSystems
 
-We will start by adding a static renderer, and rendering some stars in the background. This will require adding 2 GameSystems: Renderer and PositionSystem2D. Let's change the TestGame rule to:
+We will start by adding a static renderer, and rendering some stars in the background. This will require adding 2 GameSystems: `Renderer` and `PositionSystem2D`. Let's change the `TestGame` rule to:
 ```kv
 <TestGame>:
     gameworld: gameworld
-    test: 'test'
     GameWorld:
         id: gameworld
         gamescreenmanager: gamescreenmanager
@@ -147,10 +150,10 @@ We will start by adding a static renderer, and rendering some stars in the backg
 ```
 
 ###Setting up the PositionSystem2D
-When we declare the PositionSystem2D, we give it a system_id, which is the 'name' of its component, and a zones list, which tells the GameWorld how to allocate the memory for this GameSystem, the count for each zone name in the list will be reserved for this system, making the maximum number of entities that can be supported by this GameSystem the sum of the counts for each zone name. 
+When we declare the `PositionSystem2D`, we give it a `system_id`, which is the 'name' of its component, and a zones list, which tells the GameWorld how to allocate the memory for this GameSystem, the count for each zone name in the list will be reserved for this system, making the maximum number of entities that can be supported by this GameSystem the sum of the counts for each zone name. 
 
 ###Setting up the Renderer
-We will make this renderer static as we are using it to draw immobile background sprites. This is accomplished by setting the frame count to 1 and updateable to False. **size_of_batches** controls the size of each batch submission to the GPU, Unity3d guys have recommended 1 Mib to 4 Mib sizes, here I have set it to 512 kib. Finally we link our shader using **shader_source**.
+We will make this renderer static as we are using it to draw immobile background sprites. This is accomplished by setting the `frame_count` to 1 and `updateable` to False. `size_of_batches` controls the size of each batch submission to the GPU, Unity3d guys have recommended 1 Mib to 4 Mib sizes, here I have set it to 128 Kib. Finally we link our shader using `shader_source`.
 
 ###Loading our Assets:
 ```python
@@ -184,7 +187,7 @@ class TestGame(Widget):
 All of our sprites will share the same model unless we create a copy, as we do when creating the 'star1-4-2' model, this way you can modify some entities model without affecting all entities.
 
 ###Creating Entities
-Finally, let us add a new function to our **init_game** method that draws some things.
+Finally, let us add a new function to our `init_game` method that draws some things.
 
 ```python
 class TestGame(Widget):
@@ -226,8 +229,8 @@ class TestGame(Widget):
             screenmanager_screen='main')
 ```
 
-###Adding a UI Widget
-Now let us add a simple widget to our GameScreenManager to integrate a UI. It will display the fps of our application.
+### Adding a UI Widget
+Now let us add a simple widget to our GameScreenManager to integrate a UI. It will display the current frame-per-second (FPS) performance of our application.
 
 ```python
 class DebugPanel(Widget):
@@ -242,7 +245,7 @@ class DebugPanel(Widget):
         Clock.schedule_once(self.update_fps, .05)
 ```
 
-In the kv we will define:
+In the kv file we will define:
 ```kv
 <GameScreenManager>:
     MainScreen:
@@ -266,8 +269,8 @@ In the kv we will define:
         text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
 ```
 
-###Memory Usage
-Now if we run our application we should get some more output about Kivent:
+### Memory Usage
+Now if we run our application we should get some more output about KivEnt:
 Here we can see how much memory each of our systems will take, and some feedback about how many entities KivEnt estimates you will be able to render per batch. 
 
 ```
@@ -277,7 +280,7 @@ Here we can see how much memory each of our systems will take, and some feedback
 [INFO   ] [KivEnt      ] We will need 28820 KiB for game, we have 102400 KiB
 ```
 
-Let's draw more objects than we reserved, change the **draw_some_stuff** function to draw 12,000 entities.
+Let's draw more objects than we reserved, change the `draw_some_stuff` function to draw 12,000 entities.
 
 ```python
     def draw_some_stuff(self):
@@ -434,4 +437,4 @@ TestGame:
         text: 'FPS: ' + root.fps if root.fps != None else 'FPS:'
 ```
 
-[Continue to Getting Started 2: Creating a GameSystem](https://github.com/Kovak/KivEnt/wiki/Getting-Started-2:-Creating-A-GameSystem)
+Continue to [Getting Started 2: Creating a GameSystem](https://github.com/kivy/kivent/wiki/Getting-Started-2:-Creating-A-GameSystem)
