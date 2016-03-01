@@ -19,15 +19,12 @@ from kivy.app import App
 from kivy.uix.widget import Widget
 import kivent_core
 
-
 class TestGame(Widget):
     pass
-
 
 class YourAppNameApp(App):
     def build(self):
         pass
-
 
 if __name__ == '__main__':
     YourAppNameApp().run()
@@ -75,7 +72,6 @@ from kivy.app import App
 from kivy.uix.widget import Widget
 import kivent_core
 
-
 class TestGame(Widget):
     def __init__(self, **kwargs):
         super(TestGame, self).__init__(**kwargs)
@@ -95,11 +91,9 @@ class TestGame(Widget):
     def set_state(self):
         self.gameworld.state = 'main'
 
-
 class YourAppNameApp(App):
     def build(self):
         pass
-
 
 if __name__ == '__main__':
     YourAppNameApp().run()
@@ -319,11 +313,8 @@ from kivent_core.systems.position_systems import PositionSystem2D
 from kivent_core.systems.renderers import Renderer
 from kivent_core.managers.resource_managers import texture_manager
 from kivy.properties import StringProperty
-from os.path import dirname, join, abspath
 
-texture_manager.load_atlas(join(dirname(dirname(abspath(__file__))), 'assets', 
-    'background_objects.atlas'))
-
+texture_manager.load_atlas('assets/background_objects.atlas'))
 
 class TestGame(Widget):
     def __init__(self, **kwargs):
@@ -359,7 +350,6 @@ class TestGame(Widget):
         #If you do not set Renderer.force_update to True, call update_trigger
         #self.ids.renderer.update_trigger()
 
-
     def setup_states(self):
         self.gameworld.add_state(state_name='main', 
             systems_added=['renderer'],
@@ -381,15 +371,12 @@ class DebugPanel(Widget):
         self.fps = str(int(Clock.get_fps()))
         Clock.schedule_once(self.update_fps, .05)
 
-
 class YourAppNameApp(App):
     def build(self):
         Window.clearcolor = (0, 0, 0, 1.)
 
-
 if __name__ == '__main__':
     YourAppNameApp().run()
-
 ``` 
 ```kv
 #:kivy 1.9.0
