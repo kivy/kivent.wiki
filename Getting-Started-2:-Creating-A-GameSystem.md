@@ -1,19 +1,21 @@
 #Creating A GameSystem
 
-In this tutorial we will learn to create a simple Python GameSystem to handle a velocity update for our entities. We are going to start with the app we created in [Getting Started 1](https://github.com/Kovak/KivEnt/wiki/Getting-Started-1:-Setting-Up-an-App). 
+In this tutorial we will learn to animate our background stars by creating a simple Python GameSystem to handle a velocity update for our entities. We are going to start with the app we created in [Getting Started 1](https://github.com/kivy/kivent/wiki/Getting-Started-1:-Setting-Up-an-App). 
 
 The content of this tutorial covers the directories:
-* examples/3_creating_a_gamesystem
+* [examples/3_creating_a_gamesystem](https://github.com/kivy/kivent/tree/master/examples/3_creating_a_gamesystem)
 
-Prerequisites: You will need to have compiled kivent_core, in addition to having kivy and all its requirements installed.
+Prerequisites: You will need to have compiled `kivent_core`, in addition to having kivy and all its requirements installed.
 
-##Python GameSystem
+## Python GameSystem
 
-Creating a Python GameSystem is the fastest and simplest way to use KivEnt. These components are python objects and so we can enjoy all the regular duck typing of Python. To get started, we import GameSystem and override its update function to perform our own logic. For each component in the GameSystem:
+Creating a Python GameSystem is the fastest and simplest way to use KivEnt. These components are python objects and so we can enjoy all the regular duck typing of Python. To get started, we import `GameSystem` and override its `update` function to perform our own logic. 
 
- 1. Check that is not None (as that would be a non-active entity).
- 2. Retrieve the entity_id from the component.
- 3. Get the entity from the GameWorld.entities object.
+Our `update` method will have the following general flow. For each component in the GameSystem:
+
+ 1. Check that is not `None` (as that would be an inactive entity).
+ 2. Retrieve the `entity_id` from the component.
+ 3. Get the entity from the `GameWorld.entities` object.
  4. Retrieve the position component and update its values with the value of the velocity.
 
 ```python
@@ -32,7 +34,7 @@ class VelocitySystem2D(GameSystem):
                 position_comp.y += component.vy * dt
 ```
 
-We must also Factory.register our new GameSystem due to a complication in KivEnt's implementation compared to a basic Kivy widget which does this for you automatically.
+We must also `Factory.register` our new GameSystem due to a complication in KivEnt's implementation compared to a basic Kivy widget which does this for you automatically.
 
 ```python
 from kivy.factory import Factory
@@ -40,7 +42,7 @@ from kivy.factory import Factory
 Factory.register('VelocitySystem2D', cls=VelocitySystem2D)
 ```
 
-Next we update the kv tree, adding our new GameSystem and marking it as updateable:
+Next we update the kv tree, adding our new GameSystem and marking it as `updateable`. Since the previously immobile sprites will now be moving, we also mark the Renderer as `updateable`, and enable double-buffering via `frame_count`:
 
 ```kv
     GameWorld:
@@ -70,8 +72,8 @@ Next we update the kv tree, adding our new GameSystem and marking it as updateab
             shader_source: 'assets/shaders/positionshader.glsl'
 ```
 
-Finally, we modify the entity creation code to include our new system. Since our python components use 
-duck typing we need to pass in the arguments to the new velocity component named after what we are expecting in our velocity update loop, mainly to find component.vx and component.vy. The default behavior for a GameSystem is to have the keys of the initializing dict setattr onto the component.
+Finally, we modify the entity creation code to include our new GameSystem. Since our python components use 
+duck typing we need to pass in the arguments to the new velocity component using whatever names are expected in our velocity update loop; i.e. `component.vx` and `component.vy`. The default behavior for a GameSystem is to have the keys of the initializing dict set as attributes (`setattr`) onto the component.
 
 ```python
     def draw_some_stuff(self):
@@ -89,7 +91,7 @@ duck typing we need to pass in the arguments to the new velocity component named
                 'renderer'])
 ```
 
-Don't forget to add the name of the GameSystem to the list arg of the GameWorld.init_entity function. Similarly, we must add our new GameSystem to the state definition:
+Don't forget to add the name of the new GameSystem to the list arg of the `GameWorld.init_entity` function. Similarly, we must add our new GameSystem to the state system's `systems_unpaused` list:
 
 ```python
     def setup_states(self):
@@ -110,7 +112,7 @@ and to the initialization function:
             callback=self.init_game)
 ```
 
-###Full Python GameSystem Code
+### Full Python GameSystem Code
 
 The full code for this version of our GameSystem is here:
 
@@ -125,16 +127,11 @@ from kivent_core.gameworld import GameWorld
 from kivent_core.systems.position_systems import PositionSystem2D
 from kivent_core.systems.renderers import Renderer
 from kivent_core.systems.gamesystem import GameSystem
-from kivent_core.managers.resource_managers import (
-    texture_manager, model_manager)
+from kivent_core.managers.resource_managers import texture_manager
 from kivy.properties import StringProperty
 from kivy.factory import Factory
 
-
 texture_manager.load_atlas('assets/background_objects.atlas')
-model_manager.load_textured_rectangle(4, 7., 7., 'star1', 'star1-4')
-model_manager.load_textured_rectangle(4, 10., 10., 'star1', 'star1-4-2')
-
 
 class VelocitySystem2D(GameSystem):
     
@@ -148,9 +145,7 @@ class VelocitySystem2D(GameSystem):
                 position_comp.x += component.vx * dt
                 position_comp.y += component.vy * dt
 
-
 Factory.register('VelocitySystem2D', cls=VelocitySystem2D)
-
 
 class TestGame(Widget):
     def __init__(self, **kwargs):
@@ -162,18 +157,26 @@ class TestGame(Widget):
     def init_game(self):
         self.setup_states()
         self.set_state()
+        self.load_models()
         self.draw_some_stuff()
+
+    def load_models(self):
+        model_manager = self.gameworld.model_manager
+        model_manager.load_textured_rectangle('vertex_format_4f', 7., 7.,
+            'star1', 'star1-4')
+        model_manager.load_textured_rectangle('vertex_format_4f', 10., 10.,
+            'star1', 'star1-4-2')
 
     def draw_some_stuff(self):
         init_entity = self.gameworld.init_entity
-        for x in range(1000):
+        for x in range(2000):
             pos = randint(0, Window.width), randint(0, Window.height)
             vert_mesh_key = choice(['star1-4', 'star1-4-2'])
             create_dict = {
                 'position': pos,
                 'velocity': {'vx': randint(-75, 75), 'vy': randint(-75, 75)},
                 'renderer': {'texture': 'star1', 
-                    'vert_mesh_key': vert_mesh_key},
+                    'model_key': model_key},
             }
             ent = init_entity(create_dict, ['position', 'velocity', 
                 'renderer'])
@@ -188,7 +191,6 @@ class TestGame(Widget):
     def set_state(self):
         self.gameworld.state = 'main'
 
-
 class DebugPanel(Widget):
     fps = StringProperty(None)
 
@@ -200,11 +202,9 @@ class DebugPanel(Widget):
         self.fps = str(int(Clock.get_fps()))
         Clock.schedule_once(self.update_fps, .05)
 
-
 class YourAppNameApp(App):
     def build(self):
         Window.clearcolor = (0, 0, 0, 1.)
-
 
 if __name__ == '__main__':
     YourAppNameApp().run()
@@ -217,7 +217,6 @@ TestGame:
 
 <TestGame>:
     gameworld: gameworld
-    test: 'test'
     GameWorld:
         id: gameworld
         gamescreenmanager: gamescreenmanager
@@ -260,7 +259,6 @@ TestGame:
             size_hint: (.2, .1)
             pos_hint: {'x': .225, 'y': .025}
 
-
 <DebugPanel>:
     Label:
         pos: root.pos
@@ -281,7 +279,7 @@ On my desktop this can handle about 8000 entities with the velocity component be
 
 Let us see what we can do by cythonizing our new GameSystem and making the component data static.
 
-##Cython GameSystem
+## Cython GameSystem
 
 A cython file is a bit more complicated because we are going to have to include compilation instructions, a header file, and the actual code. This will result in us introducing more structure to our project:
 * `velocity_module/__init__.py`  <- we must include an `__init__` just like any other submodule
@@ -289,7 +287,7 @@ A cython file is a bit more complicated because we are going to have to include 
 * `velocity_module/velocity.pxd` <- the header file for our new cythonized system
 * `setup.py` <- the instructions for compiling our new cython module
 
-###The Header (velocity.pxd)
+### The Header (velocity.pxd)
 The file declares what types and classes are exposed by this module for cimporting into other modules. Anything we want to use from other cython modules should be included here. A simple one for our GameSystem will look like:
 
 ```pxd
@@ -311,9 +309,9 @@ cdef class VelocitySystem2D(StaticMemGameSystem):
     pass
 ```
 
-Here we must declare the C struct that will hold our velocity system data. The first attribute of any component struct should always be the entity_id. This is used internally to help keep track of active components during processing. The cdefed Component that will allow python interaction with that C struct and the cdefed GameSystem. We change to inheriting from StaticMemGameSystem instead of GameSystem as we are no longer going to use the dynamic GameSystem logic.
+Here we must declare the C struct that will hold our velocity system data. The first attribute of any component struct should always be the entity_id. This is used internally to help keep track of active components during processing. The cdefed Component that will allow python interaction with that C struct and the cdefed GameSystem. We change to inheriting from `StaticMemGameSystem` instead of GameSystem as we are no longer going to use the dynamic GameSystem logic.
 
-###The Implementation (velocity.pyx)
+### The Implementation (velocity.pyx)
 Here we will define both VelocitySystem2D and VelocityComponent2D. The component exposes the underlying 
 VelocityStruct2D data for python manipulation:
 
@@ -351,7 +349,7 @@ cdef class VelocityComponent2D(MemComponent):
             data.vy = new_vel[1]
 ```
 
-Here we create properties wrapping the struct data. self.pointer is always a void* object pointing to your data in memory so we must first cast it to the appropriate type before interacting with its data. Other than you can do any python processing of data you need before setting or after getting the raw data.
+Here we create properties wrapping the struct data. `self.pointer` is always a void* object pointing to your data in memory so we must first cast it to the appropriate type before interacting with its data. Other than you can do any python processing of data you need before setting or after getting the raw data.
 
 For the GameSystem the implementation is a little more complicated, in addition to writing a new update function we must handle the logic for creating, clearing, and removing components. 
 
@@ -366,7 +364,7 @@ cdef class VelocitySystem2D(StaticMemGameSystem):
     system_names = ListProperty(['velocity','position'])
 ``` 
 
-Here we must tell it the type of Component object that it will be using, we give our system a default name, and we set the size of our VelocityStruct2D. In addition because we will be performing update logic we set processor to True and in the system_names list we include the name of the GameSystems that processing is dependent on. 
+Here we must tell it the type of Component object that it will be using, we give our system a default name, and we set the size of our `VelocityStruct2D`. In addition because we will be performing update logic we set processor to True and in the system_names list we include the name of the GameSystems that processing is dependent on. 
 
 Next we handle component creation and removal:
 
@@ -422,7 +420,7 @@ Now we can write our update function, this will be a little more verbose as we m
             pos_comp.y += vel_comp.vy * dt
  ```
 
-Here the code gets a little more complicated as we must retrieve pointers to our components from the entity_components object, we get the raw data by accessing the data object of its memory_block. We then iterate through this data. We must calculate the real_index value as there are count sets of component_count pointers contained in the pointer array. If the first value at real_index is NULL, just like when the component was found to be None we skip and continue processing. From there we retrieve and cast the actual components. Components will be stored in the order of their names declared in the **system_names** list. A key advantage here is that we no longer have to know about the actual entity containing the components at all. 
+Here the code gets a little more complicated as we must retrieve pointers to our components from the `entity_components` object, we get the raw data by accessing the data object of its `memory_block`. We then iterate through this data. We must calculate the `real_index` value as there are count sets of `component_count` pointers contained in the pointer array. If the first value at `real_index` is `NULL`, just like when the component was found to be `None` we skip and continue processing. From there we retrieve and cast the actual components. Components will be stored in the order of their names declared in the `system_names` list. A key advantage here is that we no longer have to know about the actual entity containing the components at all. 
 
 Finally just as before, Factory.register our GameSystem:
 ```pyx
@@ -431,7 +429,7 @@ Factory.register('VelocitySystem2D', cls=VelocitySystem2D)
 
 ###Building the Velocity Module
 
-Our setup.py looks like this:
+Our `setup.py` looks like this:
 
 ```python
 from os import environ, remove
@@ -516,7 +514,7 @@ setup(
         ],
     package_dir={'velocity_module': 'velocity_module'})
 ```
-We must declare the files to be found in the velocity_module and the package structure. If you would like a more complex example that handles more modules and such take a look at the [kivent_core setup.py](https://github.com/Kovak/KivEnt/blob/master/modules/core/setup.py).
+We must declare the files to be found in the velocity_module and the package structure. If you would like a more complex example that handles more modules and such take a look at the [kivent_core setup.py](https://github.com/kivy/kivent/blob/master/modules/core/setup.py).
 
 Now to build the module run:
 
@@ -607,7 +605,7 @@ if __name__ == '__main__':
     CythonVelApp().run()
 ```
 
-and the kv file (note that we must add the zones declaration to our VelocitySystem2D)
+and the kv file (note that we must add the zones declaration to our `VelocitySystem2D`)
 
 ```kv
 #:kivy 1.9.0
@@ -680,7 +678,7 @@ Now some FPS numbers for the cythonized version
 * 100000 - 1-5 FPS
 
 
-###Full Cython Module
+### Full Cython Module
 velocity.pxd
 ```pxd
 from kivent_core.systems.staticmemgamesystem cimport (StaticMemGameSystem, 
@@ -805,4 +803,4 @@ __init__.py
 import velocity
 ```
 
-[Continue to Getting Started 3: Adding the Physics System](https://github.com/Kovak/KivEnt/wiki/Getting-Started-3:-Adding-the-Physics-System)
+Continue to [Getting Started 3: Adding the Physics System](https://github.com/kivy/kivent/wiki/Getting-Started-3:-Adding-the-Physics-System)
