@@ -126,6 +126,8 @@ We will start by adding a static renderer, and rendering some stars in the backg
         size_of_gameworld: 100*1024
         size_of_entity_block: 128
         system_count: 2
+        size: root.size
+        pos: root.pos
         zones: {'general': 10000}
         PositionSystem2D:
             system_id: 'position'
@@ -133,12 +135,14 @@ We will start by adding a static renderer, and rendering some stars in the backg
             zones: ['general']
             size_of_component_block: 128
         Renderer:
+            id: renderer
             gameworld: gameworld
             system_id: 'renderer'
             zones: ['general']
             frame_count: 1
             updateable: False
-            size_of_batches: 512
+            force_update: True
+            size_of_batches: 128
             size_of_component_block: 128
             shader_source: 'assets/shaders/positionshader.glsl'
     GameScreenManager:
@@ -157,17 +161,12 @@ We will make this renderer static as we are using it to draw immobile background
 ###Loading our Assets:
 ```python
 texture_manager.load_atlas('assets/background_objects.atlas')
-model_manager.load_textured_rectangle(4, 7., 7., 'star1', 'star1-4')
-model_manager.load_textured_rectangle(4, 10., 10., 'star1', 'star1-4-2')
 ```
 
-First we load the atlas containing our textures, and then we load a model of the 'star1' texture with 2 different sizes (7., 7.) and (10., 10.). All of our sprites will share the same model unless we create a copy, as we do when creating the 'star1-4-2' model, this way you can modify some entities model without affecting all entities.
-
-###Creating Entities
-Finally, let us add a new function to our **init_game** method that draws some things.
+First we load the atlas containing our textures, and then inside TestGame we load a model of the 'star1' texture with 2 different sizes (7., 7.) and (10., 10.).
 
 ```python
-lass TestGame(Widget):
+class TestGame(Widget):
     def __init__(self, **kwargs):
         super(TestGame, self).__init__(**kwargs)
         #Add the GameSystem we are initializing to the args in init_gameworld
@@ -178,26 +177,51 @@ lass TestGame(Widget):
     def init_game(self):
         self.setup_states()
         self.set_state()
+        self.load_models()
+
+    def load_models(self):
+        model_manager = self.gameworld.model_manager
+        model_manager.load_textured_rectangle('vertex_format_4f', 7., 7., 
+            'star1', 'star1-4')
+        model_manager.load_textured_rectangle('vertex_format_4f', 10., 10., 
+            'star1', 'star1-4-2')
+```
+
+All of our sprites will share the same model unless we create a copy, as we do when creating the 'star1-4-2' model, this way you can modify some entities model without affecting all entities.
+
+###Creating Entities
+Finally, let us add a new function to our **init_game** method that draws some things.
+
+```python
+class TestGame(Widget):
+    def __init__(self, **kwargs):
+        super(TestGame, self).__init__(**kwargs)
+        #Add the GameSystem we are initializing to the args in init_gameworld
+        self.gameworld.init_gameworld(
+            ['renderer', 'position'],
+            callback=self.init_game)
+
+    def init_game(self):
+        self.setup_states()
+        self.load_models()
+        self.set_state()
         self.draw_some_stuff()
 
     def draw_some_stuff(self):
         init_entity = self.gameworld.init_entity
         for x in range(1000):
-            #randomize the position
             pos = randint(0, Window.width), randint(0, Window.height)
-            #choose between our previously loaded models.
-            vert_mesh_key = choice(['star1-4', 'star1-4-2'])
-            #pass the creation args for our components in a dict
-            #with system_id keys.
+            model_key = choice(['star1-4', 'star1-4-2'])
             create_dict = {
                 'position': pos,
                 'renderer': {'texture': 'star1', 
-                    'vert_mesh_key': vert_mesh_key},
+                    'model_key': model_key},
             }
             #in addition to the args dict we pass in a list dictating 
             #the order to create the components in.
             ent = init_entity(create_dict, ['position', 'renderer'])
-
+        #If you do not set Renderer.force_update to True, call update_trigger
+        #self.ids.renderer.update_trigger()
 
     def setup_states(self):
         #we add 'renderer' to ensure it is on the canvas and unpaused.
@@ -206,9 +230,6 @@ lass TestGame(Widget):
             systems_removed=[], systems_paused=[],
             systems_unpaused=['renderer'],
             screenmanager_screen='main')
-
-    def set_state(self):
-        self.gameworld.state = 'main'
 ```
 
 ###Adding a UI Widget
@@ -296,13 +317,12 @@ import kivent_core
 from kivent_core.gameworld import GameWorld
 from kivent_core.systems.position_systems import PositionSystem2D
 from kivent_core.systems.renderers import Renderer
-from kivent_core.managers.resource_managers import (texture_manager, 
-     model_manager)
+from kivent_core.managers.resource_managers import texture_manager
 from kivy.properties import StringProperty
+from os.path import dirname, join, abspath
 
-texture_manager.load_atlas('assets/background_objects.atlas')
-model_manager.load_textured_rectangle(4, 7., 7., 'star1', 'star1-4')
-model_manager.load_textured_rectangle(4, 10., 10., 'star1', 'star1-4-2')
+texture_manager.load_atlas(join(dirname(dirname(abspath(__file__))), 'assets', 
+    'background_objects.atlas'))
 
 
 class TestGame(Widget):
@@ -314,20 +334,30 @@ class TestGame(Widget):
 
     def init_game(self):
         self.setup_states()
+        self.load_models()
         self.set_state()
         self.draw_some_stuff()
 
+    def load_models(self):
+        model_manager = self.gameworld.model_manager
+        model_manager.load_textured_rectangle('vertex_format_4f', 7., 7., 
+            'star1', 'star1-4')
+        model_manager.load_textured_rectangle('vertex_format_4f', 10., 10., 
+            'star1', 'star1-4-2')
+
     def draw_some_stuff(self):
         init_entity = self.gameworld.init_entity
-        for x in range(12000):
+        for x in range(5000):
             pos = randint(0, Window.width), randint(0, Window.height)
-            vert_mesh_key = choice(['star1-4', 'star1-4-2'])
+            model_key = choice(['star1-4', 'star1-4-2'])
             create_dict = {
                 'position': pos,
                 'renderer': {'texture': 'star1', 
-                    'vert_mesh_key': vert_mesh_key},
+                    'model_key': model_key},
             }
             ent = init_entity(create_dict, ['position', 'renderer'])
+        #If you do not set Renderer.force_update to True, call update_trigger
+        #self.ids.renderer.update_trigger()
 
 
     def setup_states(self):
@@ -359,6 +389,7 @@ class YourAppNameApp(App):
 
 if __name__ == '__main__':
     YourAppNameApp().run()
+
 ``` 
 ```kv
 #:kivy 1.9.0
