@@ -398,7 +398,6 @@ TestGame:
 
 <TestGame>:
     gameworld: gameworld
-    test: 'test'
     GameWorld:
         id: gameworld
         gamescreenmanager: gamescreenmanager
@@ -436,7 +435,6 @@ TestGame:
         DebugPanel:
             size_hint: (.2, .1)
             pos_hint: {'x': .225, 'y': .025}
-
 
 <DebugPanel>:
     Label:
