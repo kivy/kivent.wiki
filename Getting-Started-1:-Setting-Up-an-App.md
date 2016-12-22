@@ -1,18 +1,19 @@
 # Setting Up Your Application
 
-This tutorial will teach you the basics of setting up a KivEnt game app. By the end you will render a starfield background to the screen using a stationary sprite. 
+This tutorial will teach you the basics of setting up a KivEnt game app. By the end this tutorial series you will be able to render an animated starfield background to the screen using a series of sprites taken from a sprite sheet. 
 
-The content of this tutorial will cover the directories: 
+Part One of this tutorial will use the following examples from the repository: 
 * [examples/0_empty_kivy_app](https://github.com/kivy/kivent/tree/master/examples/0_empty_kivy_app)
 * [examples/1_empty_kivent_app](https://github.com/kivy/kivent/tree/master/examples/1_empty_kivent_app)
 * [examples/2_basic_app](https://github.com/kivy/kivent/tree/master/examples/2_basic_app)
 
-Prerequisites: You will need to have compiled `kivent_core`, in addition to having kivy and all its requirements installed.
+Prerequisites: 
+You will need to have compiled `kivent_core` as well as kivy and all its requirements installed.
 
 ## An Empty Application
-Let's start with an empty kivy application, plus we will import kivent:
+We will start with an basic kivy application.  In addition to the standard kivy items, we will import KivEnt (kivent_core).
 
-Here is `main.py`:
+Our `main.py` should look as follows:
 ```python
 import kivy
 from kivy.app import App
@@ -30,7 +31,7 @@ if __name__ == '__main__':
     YourAppNameApp().run()
 ```
 
-and then the corresponding `yourappname.kv`:
+In addition to our python script, we will create the .kv file that corresponds to our simple kivy application.  The corresponding .kv, `yourappname.kv`, is shown below:
 ```kv
 #:kivy 1.9.0
 
