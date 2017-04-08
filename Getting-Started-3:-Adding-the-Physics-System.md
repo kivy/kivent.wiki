@@ -7,7 +7,7 @@ The content of this tutorial covers the directories:
 
 Prerequisites: You will need to have compiled kivent_core, kivent_cymunk, and cymunk, in addition to having kivy and all its requirements installed.
 
-##Setting Up The Dependent Systems
+## Setting Up The Dependent Systems
 Currently we have a renderer that is only good for position data. Our physics objects will rotate so we need to use a renderer with a different vertex shader, and an appropriate shader. We will add 3 GameSystems: RotateSystem2D, CymunkPhysics, and RotateRenderer (replacing the old renderer). Note that the new renderer uses the 'positionrotateshader.glsl' instead of 'positionshader.glsl' we used in the last few examples.
 
 ```kv
@@ -41,7 +41,7 @@ Currently we have a renderer that is only good for position data. Our physics ob
         gameworld: gameworld
 ```
 
-##Initializing a Physics Entity
+##nInitializing a Physics Entity
 Let's modify our create entity function to look like this:
 
 ```python
@@ -77,7 +77,7 @@ A physics component is fairly complicated, and you'd be best of reading Chipmunk
 
 In addition, every shape shares many other physics related values such as mass, position, velocity, angle, and so on. We add all these arguments for initializing our physics object and we add a rotate component to receive the physics information. 
 
-##Adding Entities on User Input
+## Adding Entities on User Input
 Let's set up a button to draw our entities instead of drawing them in the init_game method. Remove the draw_some_stuff function from our init_game function:
 ```python
     def init_game(self):
@@ -127,7 +127,7 @@ The new draw_some_stuff function looks like:
         self.app.count += 100
 ```
 
-##Removing Entities
+## Removing Entities
 Finally, we will remove the entities a certain amount of time after we add them using a kivy Clock.schedule_once.
 
 Add a callback function to clockschedule:
@@ -156,7 +156,7 @@ Modify the draw_some_stuff function to call this function using the entity_id re
 
 We use partial to create a function that has the entity_id as an arg and will receive the appropriate dt term from the Kivy Clock.
 
-##Full Code
+## Full Code
 Make sure to update the state for your application to use the new GameSystem.
 
 ```python
