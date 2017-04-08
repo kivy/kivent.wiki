@@ -41,7 +41,7 @@ Currently we have a renderer that is only good for position data. Our physics ob
         gameworld: gameworld
 ```
 
-##nInitializing a Physics Entity
+## Initializing a Physics Entity
 Let's modify our create entity function to look like this:
 
 ```python
