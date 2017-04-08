@@ -1,4 +1,4 @@
-#The CymunkTouchSystem
+# The CymunkTouchSystem
 This GameSystem provides input handling to convert touch or mouse movement into a dragging effect on physics objects. It does this by creating a rogue physics body (unattached to the cymunk.Space) and constrains it to the touched entity with a cymunk.PivotJoint. In this tutorial, we will begin with the code from [Getting Started 3](https://github.com/Kovak/KivEnt/wiki/Getting-Started-3:-Adding-the-Physics-System).
 
 The content of this tutorial covers the directories:
@@ -6,7 +6,7 @@ The content of this tutorial covers the directories:
 
 Prerequisites: You will need to have compiled kivent_core, kivent_cymunk, and cymunk, in addition to having kivy and all its requirements installed.
 
-##Setting Up the CymunkTouchSystem
+## Setting Up the CymunkTouchSystem
 In example/4 our kv file looks like:
 
 ```kv
@@ -91,7 +91,7 @@ This reserves 100 entities worth of components for any StaticMemGameSystem that 
 
 In addition to declaring its zones and binding to the gameworld, we need to tell the system which zone it will create its entities in. CymunkTouchSystem automatically creates its entities for you in on_touch_down, we just need to tell it which zone to make these entities in with the **zone_to_use** property. In addition we must provide the system_id of the CymunkPhysics GameSystem, the default name is 'cymunk_physics' so we set the **physics_system** attribute to this. There are several other properties that will help you control the behaviour of this system, such as **touch_radius** which controls how big of an area is queried for collision around the touch. See module documentation for a full list.
 
-##Changes in main.py:
+## Changes in main.py:
 
 The CymunkTouchSystem is fairly uninvolved, the only code we need to change is to tell the init_gameworld function to also check for our new GameSystem, the default name is 'cymunk_touch' but perhaps you have chosen a different name.
 
@@ -136,7 +136,7 @@ to
 
 You should now be able to run your example and interact with the asteroids you create.
 
-##Full Code
+## Full Code
 main.py
 ```python
 from kivy.app import App
