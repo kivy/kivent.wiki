@@ -1,4 +1,4 @@
-#Writing a Custom Renderer
+# Writing a Custom Renderer
 
 If you have any cool ideas you want to try out for a new effect you will most likely end up writing a renderer with a different vertex format, shader, and custom update behavior. KivEnt tries to make this process as simple and pain-free as possible while keeping the rendering performant as it tends to eat up a huge amount of your frame time. In this tutorial we will write our own renderer to achieve this effect:
 
@@ -14,7 +14,7 @@ The content of this tutorial covers the directories:
 
 Prerequisites: You will need to have compiled kivent_core in addition to having kivy and all its requirements installed.
 
-##Considerations
+## Considerations
 
 With Kivy's canvas instructions directly we would do something like:
 
@@ -36,7 +36,7 @@ for col, rect in self.instructions:
 
 However, when we are batching all our drawing into one call we can no longer do the Color as a separate instruction. Each Color instruction would apply to the entire batch, not just one entity inside of it. The alternative is to move this data into the vertex and upload it with the rest of our vertex data. 
 
-##Modifying the Vertex Format
+## Modifying the Vertex Format
 
 The default vertex format in KivEnt looks like this (all vertex formats can be found in kivent_core.rendering.vertex_formats.pxd:
 
@@ -89,7 +89,7 @@ vertex_format_8f = [
 
 We need to b' the strings for Py2/3 compatibility as these should be bytestrings, not unicode since we will be sending them to GL. The format is (name, count, type, offset in struct). So for instance to represent r, g, b, a data we add a 4 float array.
 
-##Modifying the Shader
+## Modifying the Shader
 
 This section will assume basic knowledge of the structure of a glsl shader. If you do not know about them [read here](https://github.com/kivy/kivy/wiki/Advanced-Graphics:-In-Progress).
 
@@ -209,7 +209,7 @@ void main (void){
     gl_FragColor = frag_color * texture2D(texture0, tex_coord0);
 }
 ```
-##Subclassing the Renderer
+## Subclassing the Renderer
 
 The basic Renderer's update looks like this, I have added comments to explain the algorithm:
 
@@ -432,7 +432,7 @@ Finally, we need to modify the update function:
 
 This ColorRenderer has been included in kivent_core so you ought to be able to import it from systems.renderers.
 
-##Fading the Entities In and Out
+## Fading the Entities In and Out
 
 The only part left is to build a GameSystem that lerps the alpha value of the ColorComponent from 0.0 to 1.0 to fade in and back from 1.0 to 0.0 to fade out.
 
@@ -491,7 +491,7 @@ class FadingSystem(GameSystem):
                         (current_time - fade_out_start) / fade_out_time)
 ```
 
-##Creating a Bunch of Varied Stars
+## Creating a Bunch of Varied Stars
 We have 6 graphics found in examples/7_star_fade/assets, however we are going to load in far more than 6 models using the various textures at different sizes:
 ```python
 #load the atlas
@@ -518,7 +518,7 @@ for x in range(250):
 ```
 
 
-##Using the FadingSystem
+## Using the FadingSystem
 
 Let's modify the TestGame class to support our new FadingSystem. Change the init to include it:
 
@@ -610,7 +610,7 @@ Finally, add FadingSystem to the kv file:
 
 Note that if we change the system_id of ColorRenderer, we must also change the system_names list to use that system_id. Don't forget to bind our create entity function (draw_a_star) to make_entity property of FadingSystem and set updateable to True.
 
-##Full Code
+## Full Code
 
 python:
 ```python
