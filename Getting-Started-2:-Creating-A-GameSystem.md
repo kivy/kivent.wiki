@@ -1,4 +1,4 @@
-#Creating A GameSystem
+# Creating A GameSystem
 
 In this tutorial we will learn to animate our background stars by creating a simple Python GameSystem to handle a velocity update for our entities. We are going to start with the app we created in [Getting Started 1](https://github.com/kivy/kivent/wiki/Getting-Started-1:-Setting-Up-an-App). 
 
@@ -427,7 +427,7 @@ Finally just as before, Factory.register our GameSystem:
 Factory.register('VelocitySystem2D', cls=VelocitySystem2D)
 ```
 
-###Building the Velocity Module
+### Building the Velocity Module
 
 Our `setup.py` looks like this:
 
@@ -521,7 +521,7 @@ Now to build the module run:
 ```
 python setup.py build_ext --inplace
 ```
-###Using the Velocity Module
+### Using the Velocity Module
 Now modify our main.py to use the cythonized module:
 ```python
 from kivy.app import App
