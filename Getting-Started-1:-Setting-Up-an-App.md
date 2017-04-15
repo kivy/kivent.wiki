@@ -150,13 +150,13 @@ We will start by adding a static renderer, and rendering some stars in the backg
         gameworld: gameworld
 ```
 
-###Setting up the PositionSystem2D
+### Setting up the PositionSystem2D
 When we declare the `PositionSystem2D`, we give it a `system_id`, which is the 'name' of its component, and a zones list, which tells the GameWorld how to allocate the memory for this GameSystem, the count for each zone name in the list will be reserved for this system, making the maximum number of entities that can be supported by this GameSystem the sum of the counts for each zone name. 
 
-###Setting up the Renderer
+### Setting up the Renderer
 We will make this renderer static as we are using it to draw immobile background sprites. This is accomplished by setting the `frame_count` to 1 and `updateable` to False. `size_of_batches` controls the size of each batch submission to the GPU, Unity3d guys have recommended 1 Mib to 4 Mib sizes, here I have set it to 128 Kib. Finally we link our shader using `shader_source`.
 
-###Loading our Assets:
+### Loading our Assets:
 ```python
 texture_manager.load_atlas('assets/background_objects.atlas')
 ```
@@ -187,7 +187,7 @@ class TestGame(Widget):
 
 All of our sprites will share the same model unless we create a copy, as we do when creating the 'star1-4-2' model, this way you can modify some entities model without affecting all entities.
 
-###Creating Entities
+### Creating Entities
 Finally, let us add a new function to our `init_game` method that draws some things.
 
 ```python
@@ -304,7 +304,7 @@ We will get a traceback:
 If you are receiving a memory error you either need to increase the total memory available for your game or you need to raise the count for how many entities are in the zone you are creating your entity in.
 
 
-###Full code:
+### Full code:
 ```python
 from kivy.app import App
 from kivy.uix.widget import Widget
