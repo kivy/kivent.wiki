@@ -1,4 +1,4 @@
-#The GameView System
+# The GameView System
 
 The GameView is a GameSystem that does not hold its own entities but operates on other systems. GameView has properties for controlling the viewing area, and every GameSystem have a gameview StringProperty. When the system_id of a GameView is set for a GameSystem.gameview, that GameSystem will be added to the GameView widget instead of directly to the GameWorld. This allows you to control the viewing area of some parts of your game but not others, and also handle transforming the touch input. 
 
@@ -10,7 +10,7 @@ The content of this tutorial covers the directories:
 
 Prerequisites: You will need to have compiled kivent_core, kivent_cymunk, and cymunk, in addition to having kivy and all its requirements installed.
 
-##Adding a GameView
+## Adding a GameView
 
 Into our GameWorld definition in kv we will add the GameView, let's call it 'camera1':
 
@@ -60,7 +60,7 @@ We need to tell the GameView how big it is and where we want it, here we want it
 
 Notice that we have set the gameview StringProperty for both RotateRenderer and CymunkTouchSystem. This is because RotateRenderer will draw tot he gameview's viewing area and we must transform the touch on the screen into camera space in order to accurately detect which object we are touching.
 
-##Python Changes
+## Python Changes
 
 First let us add the new GameView to our **init_game** function:
 
@@ -92,7 +92,7 @@ We must take the negative of the camera_pos as it moves with the inverse of the 
 
 The GameView has other properties to allow it to follow a specific entity, scale in and out, and more related functionality: [see the documentation](http://kivent.org/docs/gamesystems.html#controlling-the-viewing-area) for details.
 
-##Full Code
+## Full Code
 
 main.py
 ```python
