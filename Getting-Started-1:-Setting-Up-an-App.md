@@ -60,7 +60,7 @@ We will introduce 2 widgets, a `GameWorld` which will manage your game data, and
         pos: root.pos
         gameworld: gameworld
         GameScreen:
-        	name: 'main'
+            name: 'main'
 ```
 
 We must configure a few options on the GameWorld. `size_of_gameworld` is the number of Kibibytes that will be allocated to hold static component data (the non-python components that have been cythonized extensively). `size_of_entity_block` is the size of the individual blocks (in kibibytes) of the memory pools for the GameWorld's entity memory. `system_count` is the maximum number of GameSystem with components. The size of the entities memory will be sum of the count for all zones * system_count + 1. The `zones` dict specifies which regions to reserve in memory and how large to make the regions. This allows you to organize your efficiencies by processing pattern so that our GameSystem can process a more contiguous arrangement of data. To learn more, read the [memory handler documentation](http://kivent.org/docs/memory_handlers.html).
@@ -149,7 +149,7 @@ We will start by adding a static renderer, and rendering some stars in the backg
         pos: root.pos
         gameworld: gameworld
         GameScreen:
-        	name: 'main'
+            name: 'main'
 ```
 
 ### Setting up the PositionSystem2D
