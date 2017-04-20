@@ -9,6 +9,7 @@ Part One of this tutorial will use the following examples from the repository:
 
 Prerequisites: 
 You will need to have compiled `kivent_core` as well as kivy and all its requirements installed.
+Additionally you will need the [assets folder](https://github.com/kivy/kivent/tree/master/examples/assets) from the `examples` directory.
 
 ## An Empty Application
 We will start with an basic kivy application.  In addition to the standard kivy items, we will import KivEnt (kivent_core).
@@ -142,7 +143,7 @@ We will start by adding a static renderer, and rendering some stars in the backg
             force_update: True
             size_of_batches: 128
             size_of_component_block: 128
-            shader_source: 'assets/shaders/positionshader.glsl'
+            shader_source: 'assets/glsl/positionshader.glsl'
     GameScreenManager:
         id: gamescreenmanager
         size: root.size
