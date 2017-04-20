@@ -404,14 +404,16 @@ TestGame:
             zones: ['general']
             size_of_component_block: 128
         Renderer:
+            id: renderer
             gameworld: gameworld
             system_id: 'renderer'
             zones: ['general']
             frame_count: 1
             updateable: False
+            force_update: True
             size_of_batches: 512
             size_of_component_block: 128
-            shader_source: 'assets/shaders/positionshader.glsl'
+            shader_source: 'assets/glsl/positionshader.glsl'
     GameScreenManager:
         id: gamescreenmanager
         size: root.size
