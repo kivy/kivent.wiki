@@ -148,6 +148,8 @@ We will start by adding a static renderer, and rendering some stars in the backg
         size: root.size
         pos: root.pos
         gameworld: gameworld
+        GameScreen:
+        	name: 'main'
 ```
 
 ### Setting up the PositionSystem2D
