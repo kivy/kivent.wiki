@@ -320,7 +320,7 @@ from kivent_core.systems.renderers import Renderer
 from kivent_core.managers.resource_managers import texture_manager
 from kivy.properties import StringProperty
 
-texture_manager.load_atlas('assets/background_objects.atlas'))
+texture_manager.load_atlas('assets/background_objects.atlas')
 
 class TestGame(Widget):
     def __init__(self, **kwargs):
