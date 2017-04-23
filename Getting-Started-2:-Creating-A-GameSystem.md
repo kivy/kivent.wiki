@@ -69,7 +69,7 @@ Next we update the kv tree, adding our new GameSystem and marking it as `updatea
             updateable: True
             size_of_batches: 512
             size_of_component_block: 128
-            shader_source: 'assets/shaders/positionshader.glsl'
+            shader_source: 'assets/glsl/positionshader.glsl'
 ```
 
 Finally, we modify the entity creation code to include our new GameSystem. Since our python components use 
@@ -80,12 +80,12 @@ duck typing we need to pass in the arguments to the new velocity component using
         init_entity = self.gameworld.init_entity
         for x in range(1000):
             pos = randint(0, Window.width), randint(0, Window.height)
-            vert_mesh_key = choice(['star1-4', 'star1-4-2'])
+            model_key = choice(['star1-4', 'star1-4-2'])
             create_dict = {
                 'position': pos,
                 'velocity': {'vx': randint(-75, 75), 'vy': randint(-75, 75)},
                 'renderer': {'texture': 'star1', 
-                    'vert_mesh_key': vert_mesh_key},
+                    'model_key': model_key},
             }
             ent = init_entity(create_dict, ['position', 'velocity', 
                 'renderer'])
@@ -171,7 +171,7 @@ class TestGame(Widget):
         init_entity = self.gameworld.init_entity
         for x in range(2000):
             pos = randint(0, Window.width), randint(0, Window.height)
-            vert_mesh_key = choice(['star1-4', 'star1-4-2'])
+            model_key = choice(['star1-4', 'star1-4-2'])
             create_dict = {
                 'position': pos,
                 'velocity': {'vx': randint(-75, 75), 'vy': randint(-75, 75)},
@@ -241,7 +241,7 @@ TestGame:
             updateable: True
             size_of_batches: 512
             size_of_component_block: 128
-            shader_source: 'assets/shaders/positionshader.glsl'
+            shader_source: 'assets/glsl/positionshader.glsl'
     GameScreenManager:
         id: gamescreenmanager
         size: root.size
@@ -523,6 +523,7 @@ python setup.py build_ext --inplace
 ```
 ### Using the Velocity Module
 Now modify our main.py to use the cythonized module:
+
 ```python
 from kivy.app import App
 from kivy.uix.widget import Widget
@@ -534,17 +535,12 @@ from kivent_core.gameworld import GameWorld
 from kivent_core.systems.position_systems import PositionSystem2D
 from kivent_core.systems.renderers import Renderer
 from kivent_core.systems.gamesystem import GameSystem
-from kivent_core.managers.resource_managers import (
-    texture_manager, model_manager)
+from kivent_core.managers.resource_managers import texture_manager
 from kivy.properties import StringProperty
 from kivy.factory import Factory
 from velocity_module.velocity import VelocitySystem2D
 
-
 texture_manager.load_atlas('assets/background_objects.atlas')
-model_manager.load_textured_rectangle(4, 7., 7., 'star1', 'star1-4')
-model_manager.load_textured_rectangle(4, 10., 10., 'star1', 'star1-4-2')
-
 
 class TestGame(Widget):
     def __init__(self, **kwargs):
@@ -555,19 +551,26 @@ class TestGame(Widget):
 
     def init_game(self):
         self.setup_states()
+        self.load_models()
         self.set_state()
         self.draw_some_stuff()
+
+    def load_models(self):
+        model_manager = self.gameworld.model_manager
+        model_manager.load_textured_rectangle('vertex_format_4f', 7., 7., 
+            'star1', 'star1-4')
+        model_manager.load_textured_rectangle('vertex_format_4f', 10., 10., 'star1', 'star1-4-2')
 
     def draw_some_stuff(self):
         init_entity = self.gameworld.init_entity
         for x in range(10000):
             pos = randint(0, Window.width), randint(0, Window.height)
-            vert_mesh_key = choice(['star1-4', 'star1-4-2'])
+            model_key = choice(['star1-4', 'star1-4-2'])
             create_dict = {
                 'position': pos,
                 'velocity': (randint(-75, 75), randint(-75, 75)),
                 'renderer': {'texture': 'star1', 
-                    'vert_mesh_key': vert_mesh_key},
+                    'model_key': model_key},
             }
             ent = init_entity(create_dict, ['position', 'velocity', 
                 'renderer'])
@@ -640,7 +643,7 @@ TestGame:
             updateable: True
             size_of_batches: 1024
             size_of_component_block: 128
-            shader_source: 'assets/shaders/positionshader.glsl'
+            shader_source: 'assets/glsl/positionshader.glsl'
     GameScreenManager:
         id: gamescreenmanager
         size: root.size
