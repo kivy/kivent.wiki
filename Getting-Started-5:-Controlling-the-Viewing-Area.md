@@ -50,6 +50,7 @@ Into our GameWorld definition in kv we will add the GameView, let's call it 'cam
             system_id: 'camera1'
             gameworld: gameworld
             size: root.size
+            window_size: root.size
             pos: root.pos
             do_scroll: True
 ```
@@ -106,7 +107,6 @@ import kivent_core
 import kivent_cymunk
 from kivent_core.gameworld import GameWorld
 from kivent_core.managers.resource_managers import texture_manager
-from kivent_core.rendering.vertmesh import VertMesh
 from kivent_core.systems.renderers import RotateRenderer
 from kivent_core.systems.position_systems import PositionSystem2D
 from kivent_core.systems.rotate_systems import RotateSystem2D
@@ -246,6 +246,7 @@ TestGame:
             system_id: 'camera1'
             gameworld: gameworld
             size: root.size
+            window_size: root.size
             pos: root.pos
             do_scroll: True
     GameScreenManager:
