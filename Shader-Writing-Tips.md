@@ -1,7 +1,7 @@
-#Writing Shaders
+# Writing Shaders
 There are many different gpus out there and not all of them behave quite the same. This page will document behavior specific to certain devices.
 
-##Reusing Attribute Names:
+## Reusing Attribute Names:
 **Effects: Droid 4 (4.1.2)**
 Reassigning to a name typically works on most hardware, however on at least the devices listed here behavior has been unwanted:
 
