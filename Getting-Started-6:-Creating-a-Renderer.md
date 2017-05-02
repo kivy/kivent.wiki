@@ -38,7 +38,7 @@ However, when we are batching all our drawing into one call we can no longer do 
 
 ## Modifying the Vertex Format
 
-The default vertex format in KivEnt looks like this (all vertex formats can be found in kivent_core.rendering.vertex_formats.pxd:
+The default vertex format in KivEnt looks like this (all vertex formats can be found in [kivent_core.rendering.vertex_formats.pxd](https://github.com/kivy/kivent/blob/master/modules/core/kivent_core/rendering/vertex_formats.pxd):
 
 ```cython
 ctypedef struct VertexFormat4F:
